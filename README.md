@@ -9,8 +9,8 @@ The way of working behind it: a change is proven by running the real thing on ma
 | `.claude-plugin/marketplace.json` | The marketplace, listing one plugin |
 | `plugins/samstack/.claude-plugin/plugin.json` | The plugin |
 | `plugins/samstack/skills/<name>/SKILL.md` | One skill, with its `references/` and `lessons.md` beside it |
-| `scripts/check` | What the pre-push hook runs |
-| `scripts/public-check` | The owner's gate before publishing: no private names in any file or any commit |
+| `.githooks/check` | What the pre-push hook runs |
+| `.githooks/public-check` | The owner's gate before publishing: no private names in any file or any commit |
 | `LICENSE` | MIT |
 | `NOTICE` | Credit for the adapted skills |
 
