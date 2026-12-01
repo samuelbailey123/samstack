@@ -47,10 +47,10 @@ Agents copy the nearest example, so a workaround, deprecated path or dead code l
 1. Architecture or API: one supported way. Delete the old way.
 2. Types.
 3. A lint whose error names the fix.
-4. A verification loop that goes red on the mistake.
+4. A test or a verification loop that goes red on the mistake, whichever is faster (`samstack:testing`).
 5. Docs, last, and only for a judgement call no check can make.
 
-Never a test: proof of a change is a verification loop (`samstack:testing`), and a correction is a check that refuses the mistake. Prove the new check fails on the real past mistake, then cut any prose rule down to a pointer at it. In practice:
+A correction is a check that refuses the mistake. Prove the new check fails on the real past mistake, then cut any prose rule down to a pointer at it. In practice:
 
 - Fix the root cause, migrate the callers and delete the old way in the same PR. Never patch a symptom with a timer, a retry or a sleep that hides an architecture clash.
 - When two fixes resting on one premise have failed the same check, write that premise down and prove it directly, with a loop or a probe, before trying a third.
