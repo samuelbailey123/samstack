@@ -1,31 +1,47 @@
 ---
 name: testing
-description: "How a change is proven: verification loops that drive the real build on made-up data, not tests. Use when proving a change works, fixing a bug, deciding what happens to an existing test, building a repo's loops, or setting up its pre-PR hook, post-merge run or nightly run."
+description: "How a change is proven: a check seen to fail on a planted break, the fastest of a lint or hook, a test, or a verification loop on the real build. Use when proving a change works, fixing a bug, choosing between a test and a loop, deciding what happens to an existing test, building a repo's loops, or setting up its pre-PR hook, post-merge run or nightly run."
 ---
 
-# Testing: verification loops
+# Testing: checks seen red
 
-Every change is proven by a verification loop, not a test. A loop launches the real build on made-up data, drives only what changed, and keeps evidence that review reads. This holds in every repo you build, client repos included, unless the client asks to keep their tests; then the client's rules hold. (The author, 2026-11-23.)
+Every change is proven by a check that has been **seen red**: run against a planted break, it failed for the reason it names. The check is a lint or hook, a test, or a verification loop, whichever is fastest and still goes red on the break. This holds in every repo you build, client repos included, unless the client keeps their own rules. (The author, 2026-12-01; it replaces "loops, not tests" of 2026-11-23.)
 
 ## The rules
 
-- **Every change gets a loop.** It runs on made-up data, drives only what changed, reuses the change's incremental build, and keeps evidence that review reads.
-- **No new tests of any kind.** No unit, integration, snapshot, UI or end-to-end test, and no new case in an existing test file. A bug fix's proof is a loop that is red before the fix and green after.
-- **Existing tests go area by area, as loops land.** An area's tests are deleted in the PR that lands the loops proving what they proved, never before. A test that proves nothing goes on sight: one that asserts nothing, or that still passes with the behaviour it names broken (a wrong value, a skipped or doubled effect). One that fails when only the internals change is pinned to the implementation: retire it with its area, never rewrite it.
-- **Core keeps its tests until its CLI loops on a scratch home exist.** Core is auth, permissions, signing, the updater, billing, secrets and crypto, and stored or migrated data. Until then, a core change runs the core tests it touches, and its proof is still a loop.
+- **Every changed behaviour names its check.** One with no check seen red gets one in the same PR.
+- **Pick the kind by where the break would show, then by speed:**
+  - **A lint or hook** for a rule about the code or a command: a banned call, an import across a boundary, a push to `main`. It runs with no build, and its error names the fix.
+  - **A test** for logic one direct call reaches: parsing, a calculation, a sort, a state machine.
+  - **A verification loop** for what only the running product shows: a screen, the wiring between parts, stored or migrated data, the shipped artifact.
+
+  Where two kinds would both go red, the faster one is the check.
+- **Seen red, or it doesn't count.** Plant the break in the code the check names: the unfixed bug, or a deliberate one (a wrong value, a skipped or doubled effect, a flipped condition). The check must fail for that reason, then pass once the code is restored. The PR quotes the break and the red output. A check that stays green on its break is fixed or deleted.
+- **One behaviour, one check.** A check is redundant when another check that stays goes red on every break it catches: delete it in that PR. Of two that catch the same breaks, the faster stays. A loop that also proves the wiring keeps one case of the behaviour, and the test carries the edge cases.
+- **Existing tests and loops meet the same bar.** One that asserts nothing, or stays green on its planted break, goes on sight. One that fails when only the internals change is pinned to the implementation: delete it once its behaviour has a check, never rewrite it. A test that is its behaviour's fastest check seen red stays.
+- **Core is proven on the real artifact.** A change to auth, permissions, signing, the updater, billing, secrets and crypto, or stored or migrated data owes a loop through a CLI on a scratch home, whatever tests cover its logic.
 - **CI and hooks are not core.** They get loops of their own (see "Loops for hooks and CI").
-- **A past correction becomes architecture, types or a lint, never a test.** See `samstack:code-quality`.
-- **No coverage figure, ever:** no gate, report or badge. Remove coverage gates and tooling when you meet them.
+- **A past correction becomes architecture, types or a lint before it becomes a test or a loop.** See `samstack:code-quality`.
+- **Coverage is a map, never a percentage.** Each check names the paths it proves, and a path no check names shows as unguarded. Lines run are not breaks caught, so a line-coverage figure gates nothing.
 
 ## The flow in every repo
 
-1. **Before the PR,** a hook on the author's machine runs the lints, an incremental build of only what changed (a change to no compiled code builds nothing) and the change's loops. Once the hook passes, the PR opens and merges at once: PR CI gates nothing. The PR names the evidence, and review reads it, except for typos, docs, copy, lint fixes and assets.
+1. **Before the PR,** a hook on the author's machine runs the lints, an incremental build of only what changed (a change to no compiled code builds nothing) and the change's checks: the tests and loops whose paths the diff touches. Once the hook passes, the PR opens and merges at once: PR CI gates nothing. The PR names the evidence, and review reads it, except for typos, docs, copy, lint fixes and assets.
 2. **After a merge,** `main`'s CI runs the lints, the build and about ten main-flow loops. Re-run a red one once, so a flake reverts nothing. Red again: revert the merge at once, and the author re-lands it with the fix.
-3. **Nightly,** every loop runs, plus fuzzing: each loop's driver fed generated input (empty, huge, malformed, out of order).
+3. **Nightly,** every test and loop runs, plus fuzzing: each loop's driver fed generated input (empty, huge, malformed, out of order).
 
-A check runs only what the change touches. A check that does more, or sits stuck, is a bug in the check: find where the time goes and fix that, never by dropping a loop. The first agent working in a repo that lacks a piece of this flow builds it, in its own small PR.
+A check runs only what the change touches. A check that does more, or sits stuck, is a bug in the check: find where the time goes and fix that, never by dropping what it proves. The first agent working in a repo that lacks a piece of this flow builds it, in its own small PR.
 
-**Transition:** until a repo's hook runs loops, run its existing tests before the PR, write none, and prove the change with a loop as well.
+**Transition:** until a repo's hook maps paths to checks, run the repo's existing tests before the PR, beside the change's own check.
+
+## What a test is
+
+A test calls the product's code directly and compares the answer with one written by hand.
+
+- It builds its input in the test and reads nothing shared: no network, clock, sleep or file outside its own temp folder.
+- A test that needs a mock of the product's own parts to run is proving wiring: that break belongs to a loop.
+- It checks what a caller gets back, never how the code got there, so a refactor leaves it green.
+- Its expected values are written out, never computed by the code under test.
 
 ## What a loop is
 
@@ -42,14 +58,14 @@ A loop is a script in the repo, run by one command, that every agent reuses. `sc
 
 Any harness can drive a loop: Playwright, XCUITest, a PTY, curl. What makes it a loop is the real build, made-up data, only the change, and kept evidence.
 
-**A loop counts only once it has been seen to fail.** Run it against the unfixed code or a deliberate break, and check that it goes red for the reason it names. A step that can't pass reports FAIL with its evidence. Never loosen a step so that it passes.
+A loop is seen red like any other check. A step that can't pass reports FAIL with its evidence. Never loosen a step so that it passes.
 
 To build a kit for a shipped app (launch, doctor, drive, evidence, cleanup and a feature map), or to audit one that may have drifted, call the Skill tool with "samstack:verification-kit". Before building a loop, read the section for your kind of software in [references/loops-by-kind.md](references/loops-by-kind.md). It covers Mac and iOS apps, CLIs, web apps, services, and scripts and hooks, with a worked example.
 
 ## Verify only what changed
 
-- Each loop names the paths it proves, in the feature map or a table the hook reads. The hook maps the diff's changed paths to loops and runs those, no others.
-- A changed area with no loop gets one in the same PR. The new loop covers the changed behaviour, not the whole feature.
+- Each test and loop names the paths it proves, in the feature map or a table the hook reads. The hook maps the diff's changed paths to checks and runs those, no others.
+- A changed area with no check gets one in the same PR. The new check covers the changed behaviour, not the whole feature.
 - A diff that changes no behaviour (docs, comments, config the build ignores) owes the lints and the build. Copy or an asset a user sees also owes one loop step that shows it.
 
 ## Incremental builds
@@ -83,7 +99,7 @@ Core is proven through a CLI on a scratch home, because a CLI is fast and script
   - **Secrets and crypto:** a round trip, a wrong key, and truncated input. Afterwards, grep the whole evidence folder for the secret; any hit fails the loop.
   - **Stored and migrated data:** seed the old schema with made-up rows, migrate, and read every row back through the new code. Migrate again to prove it is idempotent, then run the rollback.
 - A loop generates its keys, tokens and accounts in the scratch home for that run. Never a real credential or a live key.
-- An area's core tests go once its loops pass, have been seen red against a deliberate break, and run in the hook.
+- Once an area's loops run in the hook, a core test that goes red only on breaks those loops also catch is deleted.
 
 ## Loops for hooks and CI
 
@@ -108,15 +124,15 @@ A one-off script nobody depends on owes less: `bash -n`, `shellcheck` or `py_com
 
 ## Reproduce before you fix
 
-A bug report, whether from crash reporting, a teammate or a user, is first replayed with a loop on current `main`:
-- still broken: that loop, red, is the fix's proof, and the fix turns it green;
+A bug report, whether from crash reporting, a teammate or a user, is first replayed on current `main` with the check that will prove the fix:
+- still broken: that check, red, is the fix's proof, and the fix turns it green;
 - already fixed on main: the job is to ship a build, not a code change;
 - can't reproduce: report the exact steps tried and what's missing.
 
 ## Merging on autopilot
 
 When PRs land without a human reading them:
-- **Before merge,** the change's loops run, and the PR carries their evidence. A reviewer judges that evidence.
+- **Before merge,** the change's checks run, and the PR carries their evidence. A reviewer judges that evidence.
 - **After merge,** the main-flow loops drive `main` again, as in the flow above. A loop that is still red on a second run reverts the merge at once, and the author re-lands it with the fix.
 - **Rules change on patterns, not one-offs.** Only when several agents repeat the same mistake does it become a check (see `samstack:code-quality`).
 

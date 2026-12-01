@@ -2,7 +2,7 @@
 
 Coding principles for Claude Code, packaged as one plugin: stability, verification loops and kits, git, security, code quality, parallel work, design and fan-out, state-machine checking, catch-ups, writing, TypeScript, measuring, and reframing and sharpening a loose ask. Each skill states the principle, and its `lessons.md`, where it has one, holds the mistakes that taught it.
 
-The way of working behind it: a change is proven by running the real thing on made-up data, not by writing tests (`samstack:testing`); a PR merges once its pre-PR hook has passed, with no CI gate in front of it; a red `main` is reverted at once; a correction becomes a check, not a paragraph. Take what fits and cut what doesn't: the skills are plain Markdown.
+The way of working behind it: a change is proven by a check that has been seen to fail on a planted break, the fastest of a lint, a test, or a run of the real thing on made-up data (`samstack:testing`); a PR merges once its pre-PR hook has passed, with no CI gate in front of it; a red `main` is reverted at once; a correction becomes a check, not a paragraph. Take what fits and cut what doesn't: the skills are plain Markdown.
 
 | Path | What it is |
 |---|---|
