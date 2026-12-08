@@ -1,3 +1,4 @@
+OWNER = "samstack kit"
 JUDGES = "changed"
 DOCS = ("CONTRIBUTING.md", "docs/CONTRIBUTING.md")
 CEILING = 4000

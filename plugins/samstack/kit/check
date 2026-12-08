@@ -32,7 +32,12 @@ def lints():
         if name.endswith(".py") and not name.startswith("_"):
             spec = importlib.util.spec_from_file_location("lint_" + name[:-3].replace("-", "_"), os.path.join(LINTS, name))
             lint = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(lint)
+            try:
+                spec.loader.exec_module(lint)
+            except SystemExit:
+                lint = None
+            if not all(hasattr(lint, part) for part in ("JUDGES", "wants", "problems")):
+                raise SystemExit(f"check: scripts/lints/{name} isn't a lint (JUDGES, wants, problems, PAST): move it out of scripts/lints")
             found.append((name[:-3], lint))
     if not found:
         raise SystemExit(f"check: no lint in {LINTS}")
@@ -44,7 +49,8 @@ def base_of(commit):
         base = git("merge-base", main, commit, check=False)
         if base:
             return base.strip()
-    return git("hash-object", "-t", "tree", os.devnull).strip()
+    parent = git("rev-parse", "--verify", "-q", f"{commit}^", check=False)
+    return parent.strip() if parent else git("hash-object", "-t", "tree", os.devnull).strip()
 
 
 def tree(commit):
@@ -71,16 +77,27 @@ def contents(blobs, paths):
 
 
 def added(base, commit):
-    lines, path = {}, None
-    for line in git("diff", "--unified=0", "--find-renames", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", base, commit).split("\n"):
-        if line.startswith("+++ "):
-            path = line[6:].rstrip("\t") if line.startswith("+++ b/") else None
-        elif path:
+    lines, near, path, header = {}, {}, None, False
+    diff = git("diff", "--unified=0", "--text", "--no-textconv", "--find-renames", "--no-color", "--no-ext-diff",
+               "--src-prefix=a/", "--dst-prefix=b/", base, commit)
+    for line in diff.split("\n"):
+        if line.startswith("diff --git "):
+            path, header = None, True
+        elif header and line.startswith("+++ "):
+            name = line[4:].rstrip("\t")
+            if name.startswith('"'):
+                name = re.sub(r"\\(.)", r"\1", name[1:-1])
+            path = name[2:] if name.startswith("b/") else None
+        else:
             hunk = HUNK.match(line)
             if hunk:
-                start, count = int(hunk.group(1)), int(hunk.group(2) or 1)
-                lines.setdefault(path, set()).update(range(start, start + count))
-    return lines
+                header = False
+                if path:
+                    start, count = int(hunk.group(1)), int(hunk.group(2) or 1)
+                    new = range(start, start + count)
+                    lines.setdefault(path, set()).update(new)
+                    near.setdefault(path, set()).update(new if count else (start, start + 1))
+    return {"lines": lines, "near": near}
 
 
 def unproved(name, lint):
@@ -98,34 +115,35 @@ def unproved(name, lint):
 def linted(commit, base):
     chosen, blobs, new = lints(), tree(commit), added(base, commit)
     changed = set(git("diff", "--name-only", "--find-renames", "--diff-filter=d", "-z", base, commit).split("\0")) - {""}
+    touched = set(git("diff", "--name-only", "--no-renames", "-z", base, commit).split("\0")) - {""}
     found = []
     for name, lint in chosen:
         found += unproved(name, lint)
         judges = lint.JUDGES
         paths = [path for path in blobs if lint.wants(path) and (judges == "tree" or path in changed)]
         for path, line, message in sorted(lint.problems(contents(blobs, paths))):
-            if judges != "lines" or line in new.get(path, ()):
+            if judges not in new or line in new[judges].get(path, ()):
                 found.append(f"{path}:{line}: [{name}] {message}")
-    return len(chosen), changed, found
+    return len(chosen), touched, found
 
 
 def commands(commit, changed):
     text = git("show", f"{commit}:scripts/check-commands", check=False) or ""
     chosen = []
-    for number, line in enumerate(text.split("\n"), 1):
-        if not line.strip():
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
             continue
         if " :: " not in line:
             raise SystemExit(f"scripts/check-commands:{number}: write it as `<path globs> :: <command>`")
         globs, command = line.split(" :: ", 1)
-        if any(fnmatch.fnmatch(path, glob) for path in changed for glob in globs.split()):
+        if any(fnmatch.fnmatch(path, glob) for path in changed for glob in globs.split() for glob in (glob, glob.removeprefix("**/"))):
             chosen.append(command)
     return chosen
 
 
 def run(commit, base, chosen):
     top = git("rev-parse", "--show-toplevel").strip()
-    here = git("rev-parse", "HEAD").strip() == commit and not git("status", "--porcelain", "--untracked-files=no").strip()
+    here = git("rev-parse", "HEAD").strip() == commit and not git("status", "--porcelain", "--untracked-files=normal").strip()
     scratch = None if here else tempfile.mkdtemp(prefix="check-")
     at = top if here else os.path.join(scratch, "tree")
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}

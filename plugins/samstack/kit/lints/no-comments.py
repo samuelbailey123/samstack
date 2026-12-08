@@ -1,11 +1,13 @@
 import _comments
 
+OWNER = "samstack kit"
 JUDGES = "lines"
 FIX = ("a new comment: put the why in the commit message and rename or extract until the code says it; "
-       "scripts/lints/_comments.py <file> removes it. Only a licence header, an outside quirk with its link, "
+       "delete this line by hand. Only a licence header, an outside quirk with its link, "
        "and what a tool reads stay")
 
 PAST = [
+    ("jsx", {"a.tsx": "const a = 1; // why\n"}, {"a.tsx": "<p>See https://example.com or src/* only</p>;\n"}),
     ("narration",
      {"src/a.ts": "// Each kind keeps its own bucket.\nexport const order = 1;\n", "a.sh": "# why\necho hi\n"},
      {"src/a.ts": "export const tieOrder = 1;\nconst home = \"https://example.com/\";\n", "a.sh": "#!/bin/sh\necho \"#1\"\n"}),

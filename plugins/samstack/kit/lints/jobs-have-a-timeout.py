@@ -1,12 +1,13 @@
 import re
 
+OWNER = "samstack kit"
 JUDGES = "tree"
 MOST = 360
 BLOCK = re.compile(r"^jobs:\s*(?:#.*)?$")
 KEY = re.compile(r"""^( +)["']?([A-Za-z_][A-Za-z0-9_-]*)["']?\s*:\s*(.*?)\s*$""")
 
 W = ".github/workflows/ci.yml"
-GOOD = "jobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - run: make\n  call:\n    uses: ./.github/workflows/build.yml\n"
+GOOD = "jobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - run: make\n  call:\n    uses: \"./.github/workflows/build.yml\"\n  far:\n    uses: org/repo/.github/workflows/b.yml@v1\n"
 PAST = [
     ("none", {W: "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: make\n        timeout-minutes: 5\n"}, {W: GOOD}),
     ("too long", {W: "jobs:\n  test:\n    timeout-minutes: 100000\n"}, {W: GOOD}),
@@ -49,7 +50,7 @@ def problems(files):
             continue
         for number, name, keys in jobs(lines, start):
             minutes = keys.get("timeout-minutes", "")
-            if keys.get("uses", "").startswith("./"):
+            if ".github/workflows/" in keys.get("uses", ""):
                 continue
             if not (re.fullmatch(r"[1-9][0-9]*", minutes) and int(minutes) <= MOST):
                 found.append((path, number, f"job {name} has no timeout-minutes from 1 to {MOST}, so a hung step holds a runner for hours: "

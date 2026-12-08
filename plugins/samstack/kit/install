@@ -7,11 +7,21 @@ import sys
 KIT = os.path.dirname(os.path.abspath(__file__))
 MARK = "samstack kit"
 SHIP = '{\n  "check": "scripts/check"\n}\n'
+STUB = """#!/bin/sh
+top=$(git rev-parse --show-toplevel) || exit 1
+[ -x "$top/.githooks/pre-push" ] && exec "$top/.githooks/pre-push" "$@"
+echo "pre-push: this branch has no .githooks/pre-push, so nothing was checked: merge main to get it" >&2
+"""
 
 
 def read(path):
     with open(path, encoding="utf-8", errors="replace") as handle:
         return handle.read()
+
+
+def inside(top, target):
+    if os.path.islink(target) or not os.path.realpath(target).startswith(os.path.realpath(top) + os.sep):
+        raise SystemExit(f"install: {target} is a link or leads outside {top}: replace it with a real file")
 
 
 def put(source, target, mode):
@@ -41,10 +51,17 @@ def main():
     check = os.path.join(top, "scripts", "check")
     if os.path.isdir(check) or os.path.exists(check) and MARK not in read(check):
         raise SystemExit(f"install: {check} is the repo's own: move it, and name it in scripts/check-commands")
+    names = sorted(name for name in os.listdir(os.path.join(KIT, "lints")) if name.endswith(".py"))
+    targets = [os.path.join(top, "scripts", "lints", name) for name in names]
+    seeds = [".githooks/pre-push", ".houston/ship.json", "scripts/check-commands", "scripts/retired-words.tsv", "scripts/eslint-samstack.mjs"]
+    for target in [check, *targets, *(os.path.join(top, path) for path in seeds)]:
+        inside(top, target)
+    for target in targets:
+        if os.path.exists(target) and MARK not in read(target):
+            raise SystemExit(f"install: {target} is the repo's own: rename it")
     put(os.path.join(KIT, "check"), check, 0o755)
-    for name in sorted(os.listdir(os.path.join(KIT, "lints"))):
-        if name.endswith(".py"):
-            put(os.path.join(KIT, "lints", name), os.path.join(top, "scripts", "lints", name), 0o755 if name.startswith("_") else 0o644)
+    for name, target in zip(names, targets):
+        put(os.path.join(KIT, "lints", name), target, 0o644)
     if os.path.exists(os.path.join(top, "package.json")) and os.path.exists(os.path.join(top, "tsconfig.json")):
         put(os.path.join(KIT, "typescript", "eslint-samstack.mjs"), os.path.join(top, "scripts", "eslint-samstack.mjs"), 0o644)
         print("TypeScript: spread scripts/eslint-samstack.mjs into eslint.config.mjs and run eslint from scripts/check-commands")
@@ -59,11 +76,17 @@ def main():
     configured = subprocess.run(["git", "-C", top, "config", "core.hooksPath"], capture_output=True, text=True).stdout.strip()
     if configured:
         print(f"core.hooksPath is {configured}: have its pre-push run .githooks/pre-push")
-    elif not os.path.lexists(linked):
-        os.makedirs(os.path.dirname(linked), exist_ok=True)
-        os.symlink("../../.githooks/pre-push", linked)
-    elif os.path.realpath(linked) != os.path.realpath(hook):
-        print(f"kept {linked}: have it run .githooks/pre-push")
+    else:
+        ours = os.path.islink(linked) and os.readlink(linked) == "../../.githooks/pre-push"
+        if ours:
+            os.remove(linked)
+        if not os.path.lexists(linked):
+            os.makedirs(os.path.dirname(linked), exist_ok=True)
+            with open(linked, "w", encoding="utf-8") as handle:
+                handle.write(STUB)
+            os.chmod(linked, 0o755)
+        elif read(linked) != STUB:
+            print(f"kept {linked}: have it run .githooks/pre-push")
     print(f"installed the kit in {top}: commit it, add build and test lines to scripts/check-commands, and run scripts/check")
 
 
