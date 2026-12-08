@@ -9,6 +9,14 @@ SKILLS = ROOT / "plugins" / "samstack" / "skills"
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 WIKI = re.compile(r"\[\[([a-z0-9]+(?:-[a-z0-9]+)+)\]\]")
 FULL_STOP = re.compile(r"[.!?][\"'*)`]*$")
+BUDGET = {"SKILL.md": 60, "lessons.md": 40}
+OVER = {
+    "code-quality/SKILL.md": 85,
+    "code-quality/lessons.md": 51,
+    "statechart/SKILL.md": 88,
+    "testing/SKILL.md": 153,
+    "testing/lessons.md": 72,
+}
 problems = []
 
 
@@ -56,6 +64,19 @@ for md in sorted(SKILLS.rglob("*.md")):
             continue
         if not (md.parent / target).exists():
             problems.append(f"{md.relative_to(ROOT)}: link to {target} points at nothing")
+
+for md in sorted(SKILLS.glob("*/*.md")):
+    allowed = OVER.get(str(md.relative_to(SKILLS)), BUDGET.get(md.name))
+    count = len(md.read_text().splitlines())
+    if allowed and count > allowed:
+        problems.append(
+            f"{md.relative_to(ROOT)}: {count} lines, over its budget of {allowed};"
+            " cut a line a check or the model's default already covers, or move detail to references/"
+        )
+
+proved = subprocess.run([sys.executable, "-I", str(ROOT / "plugins/samstack/kit/prove")], capture_output=True, text=True)
+if proved.returncode != 0:
+    problems.append(f"the starter kit's proof failed:\n{proved.stdout}{proved.stderr}")
 
 for path in (".", "plugins/samstack"):
     run = subprocess.run(["claude", "plugin", "validate", path], cwd=ROOT, capture_output=True, text=True)

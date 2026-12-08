@@ -21,14 +21,16 @@ Link the pre-push hook once per clone. Worktrees share it.
 ln -sf ../../.githooks/pre-push .git/hooks/pre-push
 ```
 
-The hook runs `.githooks/check` in about 2 seconds. The check covers:
+The hook runs `.githooks/check` in a few seconds. The check covers:
 
 - every skill's frontmatter;
+- a line budget for every `SKILL.md` and `lessons.md` (a new skill gets the default; lower an exception when you cut);
+- the starter kit in `plugins/samstack/kit`, which must go red on each planted break;
 - every relative link in the skills' Markdown;
 - `claude plugin validate` on the marketplace and on the plugin;
 - gitleaks scans of the working tree and of every commit.
 
-There is no CI workflow: this repo is Markdown and two scripts, the hook already runs the whole check, and a merge that names the head the hook passed (`gh pr merge --match-head-commit`) lands exactly the tree that was checked, so `main` cannot go red between the hook and the merge. A pull request merges once its hook passes. Anyone who adds a workflow should make it run `.githooks/check` on pushes to `main`.
+There is no CI workflow: this repo is Markdown and a few scripts, the hook already runs the whole check, and a merge that names the head the hook passed (`gh pr merge --match-head-commit`) lands exactly the tree that was checked, so `main` cannot go red between the hook and the merge. A pull request merges once its hook passes. Anyone who adds a workflow should make it run `.githooks/check` on pushes to `main`.
 
 ## Commits
 

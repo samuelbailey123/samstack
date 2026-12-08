@@ -13,7 +13,7 @@ That governs *pushing*, not *what is pushed*. Signed commits, only the user's na
 
 ## Before pushing to a branch that already has a PR
 
-Read the PR's state with the repo's own ship or status command, else `gh pr view <n> --json state`. Confirm `OPEN`. Pushing to a branch whose PR is merged or closed silently orphans the work; branch fresh from the default branch and cherry-pick instead. This is a check you run, not a question you ask.
+Read the PR's state with `ship_status` where Houston is connected, else the repo's own ship or status command, else its page on the host. Confirm it is open. Pushing to a branch whose PR is merged or closed silently orphans the work; branch fresh from the default branch and cherry-pick instead. This is a check you run, not a question you ask.
 
 Start new work from the default branch.
 
@@ -30,10 +30,10 @@ Fill the description from the commit messages, link the ticket the work belongs 
 PR CI gates nothing. The pre-PR hook is the gate, so a PR is done when its hook has passed and it has merged:
 
 ```bash
-gh pr merge --merge --match-head-commit <head sha>
+gh pr merge --merge --admin --match-head-commit <head sha>
 ```
 
-`--match-head-commit` makes the merge refuse if anything was pushed after the hook ran. Add `--admin` where branch protection demands reviews or checks this flow doesn't use. Don't wait on a PR's CI or decide from it; where the repo has its own ship or status command, ask that where a PR stands. After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push"), and watch `main`'s own run: a red `main` reverts the merge that made it red (`samstack:testing`).
+`--match-head-commit` makes the merge refuse if anything was pushed after the hook ran. `--admin` passes the reviews and checks branch protection asks for and this flow doesn't use. Don't wait on a PR's CI or decide from it. After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push"), and watch `main`'s own run: a red `main` reverts the merge that made it red (`samstack:testing`).
 
 ## Repositories
 
