@@ -29,9 +29,7 @@ description: The security audit gate and its trigger surfaces. Use when a diff t
 
 ## Credentials
 
-Secrets live in env vars, a secret manager (Vault, AWS, GCP), or properly-permissioned config. Recommend secure handling by default, unprompted.
-
-Keep `$GITHUB_TOKEN` and every other credential as an unexpanded variable in commands. Never echo, interpolate, log, or write a credential value anywhere — and never into notes, tickets or a git-backed knowledge base, where every write is permanent history.
+A credential lives in an env var, a secret manager or permissioned config, stays an unexpanded variable in commands, and never reaches output, logs, notes, tickets or commits.
 
 Validate, sanitise and type-check inputs before processing. File and process operations follow least privilege and verify existence and permissions first. Log sensitive operations, never sensitive values.
 

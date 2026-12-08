@@ -30,7 +30,7 @@ Every change is proven by a check that has been **seen red**: run against a plan
 2. **After a merge,** `main`'s CI runs the lints, the build and about ten main-flow loops. Re-run a red one once, so a flake reverts nothing. Red again: revert the merge at once, and the author re-lands it with the fix.
 3. **Nightly,** every test and loop runs, plus fuzzing: each loop's driver fed generated input (empty, huge, malformed, out of order).
 
-A check runs only what the change touches. A check that does more, or sits stuck, is a bug in the check: find where the time goes and fix that, never by dropping what it proves. The first agent working in a repo that lacks a piece of this flow builds it, in its own small PR.
+A check runs only what the change touches. A check that does more, or sits stuck, is a bug in the check: find where the time goes and fix that, never by dropping what it proves. The first agent working in a repo that lacks a piece of this flow builds it, in its own small PR, starting from [the starter kit](../../kit/README.md): the pre-PR hook, the lint runner and the generic lints.
 
 **Transition:** until a repo's hook maps paths to checks, run the repo's existing tests before the PR, beside the change's own check.
 
@@ -60,7 +60,7 @@ Any harness can drive a loop: Playwright, XCUITest, a PTY, curl. What makes it a
 
 A loop is seen red like any other check. A step that can't pass reports FAIL with its evidence. Never loosen a step so that it passes.
 
-To build a kit for a shipped app (launch, doctor, drive, evidence, cleanup and a feature map), or to audit one that may have drifted, call the Skill tool with "samstack:verification-kit". Before building a loop, read the section for your kind of software in [references/loops-by-kind.md](references/loops-by-kind.md). It covers Mac and iOS apps, CLIs, web apps, services, and scripts and hooks, with a worked example.
+To build a kit for a shipped app (launch, doctor, drive, evidence, cleanup and a feature map), or to audit one that may have drifted, call the Skill tool with "houston-skills:verification-kit" if you have it; without it, give the repo `launch`, `doctor`, `drive` and `cleanup` scripts in `scripts/verify/`. Before building a loop, read the section for your kind of software in [references/loops-by-kind.md](references/loops-by-kind.md). It covers Mac and iOS apps, CLIs, web apps, services, and scripts and hooks, with a worked example.
 
 ## Verify only what changed
 
@@ -132,9 +132,9 @@ A bug report, whether from crash reporting, a teammate or a user, is first repla
 ## Merging on autopilot
 
 When PRs land without a human reading them:
-- **Before merge,** the change's checks run, and the PR carries their evidence. A reviewer judges that evidence.
+- **Before merge,** the change's checks run, and the PR carries their evidence. A review, where there is one, reads that evidence and never holds the merge.
 - **After merge,** the main-flow loops drive `main` again, as in the flow above. A loop that is still red on a second run reverts the merge at once, and the author re-lands it with the fix.
-- **Rules change on patterns, not one-offs.** Only when several agents repeat the same mistake does it become a check (see `samstack:code-quality`).
+- **One correction is enough** to make a mistake a check (see `samstack:code-quality`).
 
 ## What reaches the screen
 

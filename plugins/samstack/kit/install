@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+import os
+import shutil
+import subprocess
+import sys
+
+KIT = os.path.dirname(os.path.abspath(__file__))
+MARK = "samstack kit"
+SHIP = '{\n  "check": "scripts/check"\n}\n'
+
+
+def read(path):
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+
+
+def put(source, target, mode):
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    shutil.copyfile(source, target)
+    os.chmod(target, mode)
+
+
+def seed(target, text, said):
+    if os.path.exists(target):
+        if read(target) != text and said:
+            print(f"kept {target}: {said}")
+        return
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
+        raise SystemExit("usage: install <repo>   copies the samstack kit into a git checkout; run it again to update it")
+    asked = subprocess.run(["git", "-C", sys.argv[1], "rev-parse", "--show-toplevel", "--path-format=absolute", "--git-common-dir"],
+                           capture_output=True, text=True)
+    if asked.returncode != 0:
+        raise SystemExit(f"install: {sys.argv[1]} isn't a git checkout")
+    top, common = asked.stdout.split("\n")[:2]
+    check = os.path.join(top, "scripts", "check")
+    if os.path.isdir(check) or os.path.exists(check) and MARK not in read(check):
+        raise SystemExit(f"install: {check} is the repo's own: move it, and name it in scripts/check-commands")
+    put(os.path.join(KIT, "check"), check, 0o755)
+    for name in sorted(os.listdir(os.path.join(KIT, "lints"))):
+        if name.endswith(".py"):
+            put(os.path.join(KIT, "lints", name), os.path.join(top, "scripts", "lints", name), 0o755 if name.startswith("_") else 0o644)
+    if os.path.exists(os.path.join(top, "package.json")) and os.path.exists(os.path.join(top, "tsconfig.json")):
+        put(os.path.join(KIT, "typescript", "eslint-samstack.mjs"), os.path.join(top, "scripts", "eslint-samstack.mjs"), 0o644)
+        print("TypeScript: spread scripts/eslint-samstack.mjs into eslint.config.mjs and run eslint from scripts/check-commands")
+    hook = os.path.join(top, ".githooks", "pre-push")
+    wanted = read(os.path.join(KIT, "pre-push"))
+    seed(hook, wanted, "add a call of scripts/check <pushed sha> to it")
+    os.chmod(hook, 0o755)
+    seed(os.path.join(top, ".houston", "ship.json"), SHIP, "make its check run scripts/check too")
+    seed(os.path.join(top, "scripts", "check-commands"), "", "")
+    seed(os.path.join(top, "scripts", "retired-words.tsv"), "", "")
+    linked = os.path.join(common, "hooks", "pre-push")
+    configured = subprocess.run(["git", "-C", top, "config", "core.hooksPath"], capture_output=True, text=True).stdout.strip()
+    if configured:
+        print(f"core.hooksPath is {configured}: have its pre-push run .githooks/pre-push")
+    elif not os.path.lexists(linked):
+        os.makedirs(os.path.dirname(linked), exist_ok=True)
+        os.symlink("../../.githooks/pre-push", linked)
+    elif os.path.realpath(linked) != os.path.realpath(hook):
+        print(f"kept {linked}: have it run .githooks/pre-push")
+    print(f"installed the kit in {top}: commit it, add build and test lines to scripts/check-commands, and run scripts/check")
+
+
+if __name__ == "__main__":
+    main()

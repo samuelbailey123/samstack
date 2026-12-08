@@ -7,8 +7,6 @@ description: "Standards for shipped code: types and data shape, error handling, 
 
 ## Design
 
-**KISS**: the simplest solution that is correct and secure. Readability and maintainability first. **YAGNI**: immediate requirements only, no speculative features. SOLID applies, but where it collides with KISS on a small change, KISS wins — an abstraction layer added to satisfy a principle is the thing both rules exist to prevent.
-
 **Subtract before you add.** Delete dead paths, one-caller wrappers and adapters with no second implementation before building on top. Leave the code simpler than you found it.
 
 For the vocabulary of *how* to shape a module (depth, seam, adapter, leverage, locality), use a codebase-design skill if you have one. Before a build that adds a module, an interface or a schema, sketch the shape first: call the Skill tool with "samstack:architect".
@@ -25,13 +23,7 @@ For the vocabulary of *how* to shape a module (depth, seam, adapter, leverage, l
 ## Standards
 
 - Structured error handling with specific failure modes. Verify preconditions before critical or irreversible operations. Long-running operations get a timeout and cancellation.
-- **No comments.** Names, types and structure carry the meaning. Nobody reads comments, and agents use them to justify workarounds.
-  - A comment survives only for a why the code cannot say. That means behaviour forced by something outside our control (a platform, vendor, protocol or dependency quirk), with its issue link where one exists, or a licence header.
-  - A surprise in our own code gets a rename, an extracted function or a type, not prose.
-  - A comment never narrates, justifies a workaround or tells the next agent "don't do X". Fix the cause, or encode the constraint as a check (below).
-  - Incident history and rejected designs go in the commit message or PR body.
-  - A lint suppression is held to the same bar: it stays only for a style-only or faulty rule.
-  - Code you touch loses the comments that break this rule. A no-comments skill, if you have one, sweeps a whole diff.
+- **No comments.** Names, types and structure carry the meaning. The [starter kit's](../../kit/README.md) `no-comments` lint refuses a new one and says what stays.
 - File and path operations verify existence and permissions first.
 - Production code runs on real data and verifiable evidence: stubs, fallbacks and made-up data stay in verification loops.
 - **Idempotency**: favour code and commands that converge to the right state however many times they run and wherever the last run stopped. Where a solution isn't idempotent, say so explicitly and offer an idempotent alternative.
@@ -42,15 +34,7 @@ For the vocabulary of *how* to shape a module (depth, seam, adapter, leverage, l
 
 ## Keep the codebase worth copying
 
-Agents copy the nearest example, so a workaround, deprecated path or dead code left standing becomes the pattern. When a mistake is corrected, make the next one impossible at the highest level that works:
-
-1. Architecture or API: one supported way. Delete the old way.
-2. Types.
-3. A lint whose error names the fix.
-4. A test or a verification loop that goes red on the mistake, whichever is faster (`samstack:testing`).
-5. Docs, last, and only for a judgement call no check can make.
-
-A correction is a check that refuses the mistake. Prove the new check fails on the real past mistake, then cut any prose rule down to a pointer at it. In practice:
+Agents copy the nearest example, so a workaround, deprecated path or dead code left standing becomes the pattern. One correction is enough: make the next one impossible at the highest level that works (one supported way, then types, then a lint, then a test or loop, docs last), prove the check fails on the real mistake, and cut the prose to a pointer at it. In practice:
 
 - Fix the root cause, migrate the callers and delete the old way in the same PR. Never patch a symptom with a timer, a retry or a sleep that hides an architecture clash.
 - When two fixes resting on one premise have failed the same check, write that premise down and prove it directly, with a loop or a probe, before trying a third.
@@ -95,20 +79,6 @@ Structured (JSON or key-value) where the surface allows it. Entry/exit tracing b
 The goal: any issue diagnosable from logs alone.
 
 **Logging vs auditing**: in-code logs diagnose the running program; an audit trail records who changed what, across sessions. Secrets and PII belong in neither, and audit entries reference targets by path, never by payload.
-
-## Self-check before finalising
-
-Run this internally and print only what it finds. Silence means it passed.
-
-- Syntax validated with the right tool (`terraform validate`, `py_compile`, `jq .`).
-- Logical consistency; unsafe defaults, destructive operations and secrets audited for.
-- Idempotency confirmed, or the non-idempotency flagged.
-- Environment and version assumptions named.
-- The likely failure mode anticipated.
-
-## Explaining the code
-
-Explain only what the user can't read off the code: a non-obvious assumption, a surprising trade-off, a gotcha. A sentence or two, tied to the code.
 
 ## Lessons
 
