@@ -1,9 +1,10 @@
 import re
 
-JUDGES = "lines"
-SCRIPT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+OWNER = "samstack kit"
+JUDGES = "near"
+SCRIPT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts")
 SHAPES = {
-    ".swift": [re.compile(r"^[ \t]*(?:_[ \t]*=[ \t]*)?try\?", re.M), re.compile(r"\bcatch[ \t]*\{\s*\}")],
+    ".swift": [re.compile(r"(?<![=>{]\n)^[ \t]*(?:_[ \t]*=[ \t]*)?try\?", re.M), re.compile(r"\bcatch[ \t]*\{\s*\}")],
     ".py": [re.compile(r"^[ \t]*except\b[^\n]*:[ \t]*(?:\n[ \t]*)?(?:pass|\.\.\.)[ \t]*$", re.M)],
     **{ext: [re.compile(r"\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}"),
              re.compile(r"\.catch\(\s*(?:\(\s*\w*\s*\)|\w+)\s*=>\s*(?:\{\s*\}|null|undefined)\s*\)")] for ext in SCRIPT},

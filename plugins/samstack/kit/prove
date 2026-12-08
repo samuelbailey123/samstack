@@ -9,6 +9,7 @@ CLEAN = {"src/app.ts": "export const total = 1;\n", "CONTRIBUTING.md": "Run scri
 BREAKS = [
     ("no-comments", "src/app.ts", "// planted\nexport const total = 1;\n"),
     ("no-comments", "run.sh", "#!/bin/sh\n# planted\necho\n"),
+    ("no-comments", "src/App.tsx", "export const a = 1; // planted\n"),
     ("no-silent-try", "src/app.ts", "export const total = 1;\ntry { save(); } catch {}\n"),
     ("jobs-have-a-timeout", ".github/workflows/ci.yml", "on: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n"),
     ("no-pull-request-ci", ".github/workflows/ci.yml", "on: [pull_request]\njobs:\n  test:\n    timeout-minutes: 5\n"),
@@ -62,7 +63,21 @@ def main():
         pushed("clean change", "")
         commit({"scripts/check-commands": "src/* :: test ! -e src/broken\n", "src/broken": "x\n"})
         pushed("failing command", "check: failed")
-        must("git", "rm", "-q", "src/broken")
+        must("git", "checkout", "-q", "-B", "work", "main")
+        commit({".gitattributes": "*.ts -diff\n", "src/app.ts": "// planted\n"})
+        pushed("comment hidden by gitattributes", "[no-comments]")
+        must("git", "checkout", "-q", "-B", "work", "main")
+        commit({"scripts/check-commands": "src/* :: test -e src/app.ts\n"})
+        must("git", "rm", "-q", "src/app.ts")
+        must("git", "commit", "-qm", "delete")
+        pushed("deletion runs the command", "check: failed")
+        must("git", "checkout", "-q", "-B", "work", "main")
+        commit({"scripts/check-commands": "src/* :: test -e src/forgot\n", "src/app.ts": "export const total = 4;\n"})
+        with open(os.path.join(repo, "src/forgot"), "w", encoding="utf-8") as handle:
+            handle.write("x\n")
+        pushed("untracked file does not count", "check: failed")
+        os.remove(os.path.join(repo, "src/forgot"))
+        must("git", "checkout", "-q", "-B", "work", "main")
         commit({"src/app.ts": "export const total = 3;\n"})
         pushed("command passing", "")
     print("prove: the kit goes red on each planted break and green on clean work")

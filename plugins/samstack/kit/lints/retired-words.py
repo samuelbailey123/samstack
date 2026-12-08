@@ -1,5 +1,6 @@
 import re
 
+OWNER = "samstack kit"
 JUDGES = "tree"
 LIST = "scripts/retired-words.tsv"
 READS = re.compile(r"\.(?:md|txt|sh|py|yml|yaml|json|toml|html|js|jsx|ts|tsx|mjs|swift|go|rs)$")
