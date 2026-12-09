@@ -7,7 +7,7 @@ description: Branch, commit, PR and push discipline. Use when committing, pushin
 
 ## The one gate on a push
 
-Is this `main` or `master`? If yes, stop: that work goes through a PR. The one exception is the revert of a merge that turned `main` red (`samstack:testing`), which goes straight to `main`. If no, push it. **Pushing a non-main branch needs nobody's go-ahead**: feature branches, follow-ups to an open PR, opening the PR itself, and force-pushes to amend or re-sign with `--force-with-lease --force-if-includes` (flags on the command, so the user's git config stays as it is). Do them, and never describe one as pending approval. A bare `--force`, which overwrites whatever another push put there, asks first.
+Is this `main` or `master`? If yes, stop: that work goes through a PR. The one exception is the revert of a merge that turned `main` red (`samstack:testing`), which goes straight to `main`. If no, push it. **Pushing a non-main branch needs nobody's go-ahead**: feature branches, follow-ups to an open PR, opening the PR itself, and force-pushes to amend or re-sign with `--force-with-lease --force-if-includes` (flags on the command, so the user's git config stays as it is). Do them, and report them as done rather than pending approval, since none of them needs one. A bare `--force`, which overwrites whatever another push put there, asks first.
 
 That governs *pushing*, not *what is pushed*. Signed commits, only the user's name, no secrets, and holding a PR that carries a known regression all still apply.
 
@@ -43,7 +43,7 @@ Add `.claude/` and other agent-scratch directories to `.gitignore` on first comm
 
 ## Dependent chains
 
-When change B builds on unmerged change A, stack them, never more than two deep: if your setup has a stacked-PRs skill, call the Skill tool with "stacked-prs". Independent changes are never a stack: one branch, one flat PR each.
+When change B builds on unmerged change A, stack them, at most two deep so each stays reviewable: if your setup has a stacked-PRs skill, call the Skill tool with "stacked-prs". Independent changes go one branch and one flat PR each, so one can land without waiting on another.
 
 ## Lessons
 

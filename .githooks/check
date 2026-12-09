@@ -9,6 +9,8 @@ SKILLS = ROOT / "plugins" / "samstack" / "skills"
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 WIKI = re.compile(r"\[\[([a-z0-9]+(?:-[a-z0-9]+)+)\]\]")
 FULL_STOP = re.compile(r"[.!?][\"'*)`]*$")
+BOOSTER = re.compile(r"\b(?:MUST|NEVER|ALWAYS|IMPORTANT|CRITICAL|[Mm]ust|[Mm]andatory)\b")
+DESCRIPTION = 210
 BUDGET = {"SKILL.md": 60, "lessons.md": 40}
 OVER = {
     "code-quality/SKILL.md": 85,
@@ -41,6 +43,17 @@ for skill in sorted(p for p in SKILLS.iterdir() if p.is_dir()):
         problems.append(f"{skill.name}/SKILL.md: name must be {skill.name!r}, the folder's name")
     if not fields.get("description", "").strip():
         problems.append(f"{skill.name}/SKILL.md: description is empty")
+    if len(fields.get("description", "").strip()) > DESCRIPTION:
+        problems.append(
+            f"{skill.name}/SKILL.md: description is over {DESCRIPTION} characters; it loads every turn,"
+            " so keep what the skill is and one trigger per distinct case"
+        )
+    for n, line in enumerate(md.read_text().split("\n"), 1):
+        for word in BOOSTER.findall(line):
+            problems.append(
+                f"{skill.name}/SKILL.md:{n}: {word!r} is a booster word; state the rule plainly,"
+                " with when it applies and why"
+            )
 
 for md in sorted(SKILLS.rglob("*.md")):
     for n, line in enumerate(md.read_text().split("\n"), 1):

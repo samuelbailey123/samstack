@@ -1,6 +1,6 @@
 ---
 name: writing
-description: "Write docs, READMEs, RFCs, PR descriptions and commit messages that a tired engineer follows on the first read, and cut the tells of machine-written prose from any text. Use when writing or reviewing prose a human will read, or when asked to tighten a draft."
+description: "Write docs, PRs and commit messages a tired engineer follows on first read, without machine-prose tells. Use when writing or reviewing prose a human reads, or tightening a draft."
 ---
 
 # Writing
@@ -28,7 +28,7 @@ One document, one mode (Diátaxis). Split and link instead of mixing.
 - Write instructions as commands, one per sentence, the common case first. Put a condition or warning before the step it guards.
 - Give every other sentence one thought. Split an instruction longer than about 20 words and any other sentence longer than about 25, and any sentence the reader has to reread. Mix the lengths.
 - Keep the small words ("the", "a", "that") and spell out arrows and abbreviations.
-- Keep "only" and "not" next to the word they change. Make every "it", "they" and "this" point at one obvious thing, never at a whole clause. Break up long noun strings.
+- Keep "only" and "not" next to the word they change. Make every "it", "they" and "this" point at one obvious thing rather than a whole clause, which the reader has to re-parse. Break up long noun strings.
 - Give each word one meaning and each action one word. Skip idioms, Latin abbreviations, metaphor, aphorism and personified code.
 - Skip "please", and "simply", "easy" and "quickly" in a procedure. Cut adverbs or use a stronger verb, and give the number. Hedge once at most, with "may".
 

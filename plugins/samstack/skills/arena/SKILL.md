@@ -1,13 +1,13 @@
 ---
 name: arena
-description: "Several independent candidates at one task, then pick a base and graft the best parts of the rest. Use for 'arena this', 'try it a few ways' or 'compare approaches', and for a non-trivial artifact (a design, an API, a schema, a prompt, a hard fix) where one attempt would lock in the wrong shape and you can't rank the options without seeing them built."
+description: "Several candidates attempt one task; pick a base and graft the best of the rest. Use for 'arena this', 'try it a few ways', or an artifact you can't rank without seeing options built."
 ---
 
 # Arena
 
 N candidates attempt the same task, one reads them all, builds on the strongest and grafts in what the others did better. Adapted from pstack's arena ([cursor/plugins](https://github.com/cursor/plugins)), MIT, Copyright (c) 2026 Lauren Tan: see `LICENSE`.
 
-An arena costs N attempts. Skip it when the shape is already settled or the work is mechanical, and use `samstack:architect` for a design you can rank by thinking alone. Keep a checklist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify).
+An arena costs N attempts. Skip it when the shape is already settled or the work is mechanical, and use `samstack:architect` for a design you can rank by thinking alone.
 
 ## Phase A: Frame
 
@@ -15,8 +15,8 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate produces.
 2. Derive the rubric: 3 to 6 concrete, gradeable criteria for what success means on *this* task. It is for the picker and the judge. Candidates see only the task.
-3. Choose the runners: three by default, never fewer than two. They are live sessions, and so is the judge, so count them against the cap in `samstack:parallelism`; near the cap, run fewer candidates, not no judge. Vary the `model` across candidates when the `Agent` tool offers more than one, because one model given one brief tends to converge on one answer. With one model, give each candidate a different design direction in its brief, or repeat the same brief when the work is generation-bound and not judgment-sensitive.
-4. Give each candidate its own output location. For code, that is `isolation: "worktree"` on the `Agent` call. For anything else, a scratch folder outside the repo. Candidates never share a writable path, and never push, open a PR or file a ticket.
+3. Choose the runners: three is a good default, and two the least that still compares anything. They are live sessions, and so is the judge, so count them against the cap in `samstack:parallelism`; near the cap, run fewer candidates, not no judge. Vary the `model` across candidates when the `Agent` tool offers more than one, because one model given one brief tends to converge on one answer. With one model, give each candidate a different design direction in its brief, or repeat the same brief when the work is generation-bound and not judgment-sensitive.
+4. Give each candidate its own output location. For code, that is `isolation: "worktree"` on the `Agent` call. For anything else, a scratch folder outside the repo. Separate paths keep one candidate from overwriting another. Candidates leave pushes, PRs and tickets to you, since only the synthesized artifact lands.
 
 ## Phase B: Fan out
 
@@ -26,7 +26,7 @@ If a candidate produces nothing, go on with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-Once every candidate is in, launch one read-only judge: a subagent of the `Explore` type, with "do not edit files" in its brief, on a different model from the candidates when there is one. It scores each candidate, by path label and not by model, on each rubric criterion, and recommends a base. It runs while you read in Phase D. If no second opinion is available, say the judge was skipped.
+Once every candidate is in, a second opinion guards against your own bias toward one candidate. When the stakes justify it, launch one read-only judge: a subagent of the `Explore` type, told to leave files as they are, on a different model from the candidates when there is one. It scores each candidate, by path label and not by model, on each rubric criterion, and recommends a base. It runs while you read in Phase D. When you skip it, say so in the synthesis note.
 
 ## Phase D: Pick a base
 
@@ -48,7 +48,7 @@ Then remove every candidate worktree and scratch folder by the name you made it 
 
 ## Landing it
 
-The arena belongs to one piece of work with one ticket or note. Its synthesized artifact lands in that work's PRs, small and flat, never more than two stacked, or it is dropped. No candidate branch outlives the run, and no ticket is filed for an idea that lost.
+The arena belongs to one piece of work with one ticket or note. Its synthesized artifact lands in that work's PRs, small and flat, with at most two stacked so each stays reviewable, or it is dropped. No candidate branch outlives the run, and no ticket is filed for an idea that lost.
 
 ## Output
 
