@@ -23,7 +23,8 @@ ln -sf ../../.githooks/pre-push .git/hooks/pre-push
 
 The hook runs `.githooks/check` in a few seconds. The check covers:
 
-- every skill's frontmatter;
+- every skill's frontmatter, with a description of at most 210 characters, since descriptions load every turn;
+- no booster words (MUST, NEVER, ALWAYS, IMPORTANT, CRITICAL, must, mandatory) in a `SKILL.md`: a rule says when it applies and why instead, so the model can judge an edge case;
 - a line budget for every `SKILL.md` and `lessons.md` (a new skill gets the default; lower an exception when you cut);
 - the starter kit in `plugins/samstack/kit`, which must go red on each planted break;
 - every relative link in the skills' Markdown;

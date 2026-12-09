@@ -1,13 +1,13 @@
 ---
 name: measuring
-description: "Vet a measurement before you report or act on it: a speedup, regression, throughput, latency or eval result. Find what limits it, and rule out that it measured something other than the work. Use when you run a benchmark, report a number you measured, or choose between options on one."
+description: "Vet a measured number (speedup, regression, latency, eval) before reporting or acting on it. Use when you run a benchmark, report a number, or choose between options on one."
 ---
 
 # Measuring
 
 A number is a claim about the work. Before you report or act on one, find what limits it and rule out that it measured something else: errors, skipped or cached work, code that never ran, an untuned side, noise, or a piece too small to matter. Answer each question with evidence from a run, not a guess from reading the code.
 
-For a ballpark the user asked for, one run is enough. Still check questions 4 and 7, and say it is one run. Skip the rest unless that run looks wrong. A choice between options is never a ballpark.
+For a ballpark the user asked for, one run is enough. Still check questions 4 and 7, and say it is one run. Skip the rest unless that run looks wrong. A choice between options gets the full check, because a ballpark can't separate close options.
 
 ## Before you run
 

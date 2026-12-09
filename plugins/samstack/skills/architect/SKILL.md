@@ -1,6 +1,6 @@
 ---
 name: architect
-description: "Design before code: sketch the types, signatures and module boundaries, then build inside that shape. Use for 'design this' or 'how should this be structured', and before any build that adds a module, an interface, a schema or a flow across files, where the first shape that comes to mind would get locked in. A one-file or mechanical edit goes straight to work."
+description: "Sketch types, signatures and module boundaries before code. Use for 'design this', or before a build that adds a module, interface, schema or cross-file flow; not for a mechanical edit."
 ---
 
 # Architect

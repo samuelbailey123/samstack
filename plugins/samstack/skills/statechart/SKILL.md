@@ -1,6 +1,6 @@
 ---
 name: statechart
-description: "Model-check a TLA+ model of a system that moves between states (a product flow, a protocol, retries, a race, a service lifecycle) and draw it as a Mermaid statechart, with the shortest path to each state that breaks a rule. Use for 'draw the states', 'model-check this', 'show this bug as a path through states', or a flow that has shipped the same class of ordering bug twice."
+description: "Model-check a TLA+ model of a stateful flow and draw it as a Mermaid statechart with the shortest path to each broken rule. Use for 'draw the states', 'model-check this', or a repeat ordering bug."
 ---
 
 # Statechart
@@ -28,7 +28,7 @@ If neither is there, say what is missing and stop. Don't install a runtime on th
 
 ## Write the spec
 
-- Write each rule that the reader agrees to as an INVARIANT. A rule can be about a screen, a result, a stored value, or a message. If the model has no variable for a rule, add the variable. Never weaken a rule to make it hold.
+- Write each rule that the reader agrees to as an INVARIANT. A rule can be about a screen, a result, a stored value, or a message. If the model has no variable for a rule, add the variable. Keep the rule as the reader stated it; a rule weakened until it holds proves nothing.
 - Write `Next` as a disjunction of the actions, such as `YouPressPlay \/ YouPressStop`. If you do not, TLC names every step `Next`.
 - A state with no step out breaks `NoDeadlock`, also when it is a correct end state. When an INVARIANT or a PROPERTY already has that name, the rule is `CHECK_DEADLOCK`. Add to `Next` an action that is true only in the end states and changes nothing, such as `Done == phase \in {"paid", "failed"} /\ UNCHANGED vars`, and give it a label in `step()`.
 
@@ -56,7 +56,7 @@ The view can also export these:
 
 The command calls `state()` and `group()` at most once for each model state, and `step()` at most once for each step. The chart and the report both use those answers. So make each function depend only on its arguments.
 
-The chart does not draw a step that stays in one label. Split a label when the reader must see such a step.
+The chart does not draw a step that stays in one label. Split a label when the reader needs to see such a step.
 
 Aim for about 20 arrows or fewer, because a busier chart is hard to read. First return coarser labels from `state()`. Give one label to values that act the same, and leave out a detail that the reader does not need, such as a call in flight whose return changes nothing. Keep each state of a bug path, and keep each mark. When a merge changes a `breaks` state to `mayBreak`, it hides where a rule breaks. Do not merge two states that break different rules, because the reader then cannot see which rule breaks where. If the chart is still too busy, return `null` from `step()` for the steps that the reader does not need, such as a reset that every state has, or a step whose arrow repeats what other arrows show. Obey these rules when you hide steps:
 
@@ -83,6 +83,6 @@ When the user asks for an image, or a chart is too large to read as text, follow
 
 ## Hand off
 
-Give each chart and its Mermaid text to the person who must decide. Add one line for each bug: the rule, the reader's sentence for that rule, and the path as the report numbers it. Say what the model leaves out. Give the command that makes the files again, with a new `--out` folder.
+Give each chart and its Mermaid text to the person who decides. Add one line for each bug: the rule, the reader's sentence for that rule, and the path as the report numbers it. Say what the model leaves out. Give the command that makes the files again, with a new `--out` folder.
 
-When the model describes code, replay each bug path against the real code as a live repro, one step for each action: a script or the running app on made-up data, never a new test. If a bug does not occur, think that the model is wrong until you show that it is not. A bug that does occur is fixed in the work that found it, and the repro, red before and green after, is the fix's loop (`samstack:testing`).
+When the model describes code, replay each bug path against the real code as a live repro, one step for each action: a script or the running app on made-up data rather than a new test, so the repro exercises the real wiring. If a bug does not occur, think that the model is wrong until you show that it is not. A bug that does occur is fixed in the work that found it, and the repro, red before and green after, is the fix's loop (`samstack:testing`).
