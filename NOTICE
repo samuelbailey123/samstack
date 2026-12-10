@@ -1,3 +1,17 @@
+samstack also adapts work by others. Each licence sits beside what it covers:
+
+- apple-design, from apple-design in https://github.com/emilkowalski/skills,
+  MIT, Copyright (c) 2026 Emil Kowalski (apple-design/LICENSE)
+- frontend-design, rewritten from frontend-design in
+  https://github.com/anthropics/skills, Apache License 2.0
+  (frontend-design/LICENSE.txt)
+- architect/references/deep-modules.md, from codebase-design in
+  https://github.com/mattpocock/skills, MIT, Copyright (c) 2026 Matt Pocock
+  (architect/references/LICENSE)
+- writing/references/for-agents.md and SKILL-MECHANICS.md, from
+  writing-for-agents in https://github.com/mattpocock/skills, MIT,
+  Copyright (c) 2026 Matt Pocock (writing/references/LICENSE)
+
 samstack adapts skills from pstack by Lauren Tan, which is MIT licensed
 (https://github.com/cursor/plugins). The licence text is below, and a copy sits
 beside each skill that is adapted whole.

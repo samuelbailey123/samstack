@@ -1,6 +1,6 @@
 ---
 name: code-quality
-description: "Standards for shipped code: types, errors, logging, idempotency, corrections as checks, lean repos. Use when writing non-trivial code, adding logging, fixing a repeat mistake, or adding or moving files."
+description: "Standards for shipped code: types, errors, logging, idempotency, lean repos. Use when writing non-trivial code, adding logging, adding or moving files, or turning a repeated mistake into a check."
 ---
 
 # Code quality
@@ -9,7 +9,7 @@ description: "Standards for shipped code: types, errors, logging, idempotency, c
 
 **Subtract before you add.** Delete dead paths, one-caller wrappers and adapters with no second implementation before building on top. Leave the code simpler than you found it.
 
-For the vocabulary of *how* to shape a module (depth, seam, adapter, leverage, locality), use a codebase-design skill if you have one. Before a build that adds a module, an interface or a schema, sketch the shape first: call the Skill tool with "samstack:architect".
+Before a build that adds a module, an interface or a schema, sketch the shape first: call the Skill tool with "samstack:architect".
 
 ## Types and shape
 
@@ -34,7 +34,7 @@ For the vocabulary of *how* to shape a module (depth, seam, adapter, leverage, l
 
 ## Keep the codebase worth copying
 
-Agents copy the nearest example, so a workaround, deprecated path or dead code left standing becomes the pattern. One correction is enough: make the next one impossible at the highest level that works (one supported way, then types, then a lint, then a test or loop, docs last), prove the check fails on the real mistake, and cut the prose to a pointer at it. In practice:
+Agents copy the nearest example, so a workaround, deprecated path or dead code left standing becomes the pattern. One correction is enough: make the next one impossible at the highest level that works (one supported way, then types, then a lint, then a test or loop, docs last), prove the check fails on the real mistake, and cut the prose to a pointer at it. To sweep a repo's history for repeat mistakes, follow [references/correct.md](references/correct.md). In practice:
 
 - Fix the root cause, migrate the callers and delete the old way in the same PR. A timer, retry or sleep that hides an architecture clash leaves the clash in place and makes it harder to find.
 - When two fixes resting on one premise have failed the same check, write that premise down and prove it directly, with a loop or a probe, before trying a third.
