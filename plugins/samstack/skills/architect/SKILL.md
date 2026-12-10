@@ -1,6 +1,6 @@
 ---
 name: architect
-description: "Sketch types, signatures and module boundaries before code. Use for 'design this', or before a build that adds a module, interface, schema or cross-file flow; not for a mechanical edit."
+description: "Sketch types, signatures and module boundaries before code. Use for 'design this', placing a seam, deepening shallow modules, or before adding a module, interface or schema; not for a mechanical edit."
 ---
 
 # Architect
@@ -12,7 +12,7 @@ Shape the change before you write it. Adapted from pstack's architect ([cursor/p
 3. **Pick the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.** Write one line on why it beat the other. The line goes in the PR description or the ticket.
 4. **Build inside the shape, and keep the sketch current as the code fills it in.** When the code fights a boundary, or the same workaround shows up twice, the shape is wrong: redesign from the boundary instead of patching around it.
 
-What a good shape means, in types, boundaries and domain terms, is in `samstack:code-quality`. Prove the result with a loop (`samstack:testing`).
+To judge where a seam falls, or to merge a cluster of shallow modules, read [references/deep-modules.md](references/deep-modules.md). What a good shape means in types and domain terms is in `samstack:code-quality`. Prove the result with a loop (`samstack:testing`).
 
 ## When the design is bigger than a sketch
 

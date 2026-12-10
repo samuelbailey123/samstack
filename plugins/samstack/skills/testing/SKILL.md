@@ -60,7 +60,7 @@ Any harness can drive a loop: Playwright, XCUITest, a PTY, curl. What makes it a
 
 A loop is seen red like any other check. A step that can't pass reports FAIL with its evidence. Keep the step as strict as the behaviour it proves; loosening it to pass hides the bug.
 
-To build a kit for a shipped app (launch, doctor, drive, evidence, cleanup and a feature map), or to audit one that may have drifted, call the Skill tool with "houston-skills:verification-kit" if you have it; without it, give the repo `launch`, `doctor`, `drive` and `cleanup` scripts in `scripts/verify/`. Before building a loop, read the section for your kind of software in [references/loops-by-kind.md](references/loops-by-kind.md). It covers Mac and iOS apps, CLIs, web apps, services, and scripts and hooks, with a worked example.
+To build a kit for a shipped app (launch, doctor, drive, evidence, cleanup and a feature map), or to audit one that may have drifted, give the repo `launch`, `doctor`, `drive` and `cleanup` scripts in `scripts/verify/`: `doctor` says why the app can't be driven, `drive` acts as a user does and keeps screenshots or output as evidence, and a short feature map beside them lists what to drive. Before building a loop, read the section for your kind of software in [references/loops-by-kind.md](references/loops-by-kind.md). It covers Mac and iOS apps, CLIs, web apps, services, and scripts and hooks, with a worked example.
 
 ## Verify only what changed
 

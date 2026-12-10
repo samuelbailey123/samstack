@@ -1,6 +1,6 @@
 ---
 name: writing
-description: "Write docs, PRs and commit messages a tired engineer follows on first read, without machine-prose tells. Use when writing or reviewing prose a human reads, or tightening a draft."
+description: "Write prose followed on first read, without machine-prose tells. Use when writing or tightening docs, PRs or commit messages, or text an agent reads: a skill, CLAUDE.md, AGENTS.md or a prompt."
 ---
 
 # Writing
@@ -12,6 +12,8 @@ Write so a tired engineer understands on the first read. Lead with the point: th
 - Say what it does, not how it feels: name the mechanism or the number. "A column rename fails the build", not "schema changes can cause issues". A sentence that could appear unchanged in another project's docs goes.
 - Use the words a developer would say aloud, and say what a named pattern means the first time.
 - When a rule here makes a sentence worse, fix the sentence another way.
+
+For a skill, a `CLAUDE.md`, an `AGENTS.md` or a prompt, also read [references/for-agents.md](references/for-agents.md).
 
 ## Pick the mode first
 
