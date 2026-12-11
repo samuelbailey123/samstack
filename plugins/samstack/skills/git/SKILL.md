@@ -5,46 +5,35 @@ description: Branch, commit, PR and push discipline. Use when committing, pushin
 
 # Git
 
-## The one gate on a push
+## Pushing
 
-Is this `main` or `master`? If yes, stop: that work goes through a PR. The one exception is the revert of a merge that turned `main` red (`samstack:testing`), which goes straight to `main`. If no, push it. **Pushing a non-main branch needs nobody's go-ahead**: feature branches, follow-ups to an open PR, opening the PR itself, and force-pushes to amend or re-sign with `--force-with-lease --force-if-includes` (flags on the command, so the user's git config stays as it is). Do them, and report them as done rather than pending approval, since none of them needs one. A bare `--force`, which overwrites whatever another push put there, asks first.
+Nothing is pushed to `main` or `master`; it goes through a PR. Any other branch needs nobody's go-ahead: push it, open the PR, and report it done. Amend or re-sign with `--force-with-lease --force-if-includes` as flags on the command, leaving git config alone. A bare `--force` asks first.
 
-That governs *pushing*, not *what is pushed*. Signed commits, only the user's name, no secrets, and holding a PR that carries a known regression all still apply.
-
-## Before pushing to a branch that already has a PR
-
-Read the PR's state with `ship_status` where Houston is connected, else the repo's own ship or status command, else its page on the host. Confirm it is open. Pushing to a branch whose PR is merged or closed silently orphans the work; branch fresh from the default branch and cherry-pick instead. This is a check you run, not a question you ask.
-
-Start new work from the default branch.
+Before pushing to a branch that already has a PR, read the PR's state (`ship_status` where Houston is connected, else `gh pr view`). If it is merged or closed, branch fresh from the default branch and cherry-pick; pushing there silently orphans the work.
 
 ## Commits
 
-- **Logical units.** One commit per coherent change, not one per file: a three-file change with one purpose is one commit. Unless the repo squash-merges, these land in `main`'s history as they are.
-- **One committer: the user.** No co-author trailers, no tool attribution, in the message or anywhere else.
-- **Signing.** Commits are signed so they show Verified. Let the signing agent prompt, and leave its socket and the user's git config as they are.
+- One commit per coherent change, not per file; unless the repo squash-merges, they land in `main` as they are.
+- Signed, so they show Verified. Let the signing agent prompt; leave its socket and git config alone.
 
 ## Pull requests
 
-Fill the description from the commit messages, link the ticket the work belongs to, name the verification-loop evidence the change rests on (`samstack:testing`), and add fitting labels.
-
-PR CI gates nothing. The pre-PR hook is the gate, so a PR is done when its hook has passed and it has merged:
+Fill the description from the commits, link the ticket, name the evidence (`samstack:testing`). PR CI gates nothing; the pre-PR hook is the gate. Merge with:
 
 ```bash
 gh pr merge --merge --admin --match-head-commit <head sha>
 ```
 
-`--match-head-commit` makes the merge refuse if anything was pushed after the hook ran. `--admin` passes the reviews and checks branch protection asks for and this flow doesn't use. Don't wait on a PR's CI or decide from it. After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push"), and watch `main`'s own run: a red `main` reverts the merge that made it red (`samstack:testing`).
+`--match-head-commit` refuses if anything was pushed after the hook ran. Don't wait on PR CI. After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push") and watch `main`'s run; a red `main` gets a forward fix PR.
 
 ## Repositories
 
-Creating a repo, or running `git init`, needs the user to say so first. New repos are **private** unless they explicitly ask otherwise. A throwaway repo that a verification loop makes in its scratch home, and deletes at cleanup, is not a new repo and needs no go-ahead.
-
-Add `.claude/` and other agent-scratch directories to `.gitignore` on first commit to any repo.
+New repos are **private** unless the user says otherwise. A throwaway repo a verification loop makes and deletes in its scratch home needs no go-ahead. Add `.claude/` and other agent-scratch dirs to `.gitignore` on first commit.
 
 ## Dependent chains
 
-When change B builds on unmerged change A, stack them, at most two deep so each stays reviewable: if your setup has a stacked-PRs skill, call the Skill tool with "stacked-prs". Independent changes go one branch and one flat PR each, so one can land without waiting on another.
+When change B builds on unmerged change A, stack at most two PRs, base the upper PR on the lower branch, and keep the whole stack in one worktree with one agent: `git rebase --update-refs` silently skips a branch checked out in another worktree. Merge bottom-up; retarget the upper PR before deleting the merged branch, or GitHub closes it. Independent changes stay one flat PR each.
 
 ## Lessons
 
-Past mistakes in this area, one line each: [`lessons.md`](lessons.md). Grep it for the tool or symptom in front of you.
+[`lessons.md`](lessons.md), one line each. Grep it for the tool or symptom in front of you.

@@ -5,53 +5,34 @@ description: "Design a playbook when no narrower skill fits, then run it with an
 
 # Figure it out
 
-When the task matches no playbook, design one. Start with the workflow itself, before code, because a reviewer who steps away needs to see the plan the work followed: phases that scale rigor to the task, run the scientific method, and leave a decision trail a human can audit. Adapted from pstack's figure-it-out and show-me-your-work ([cursor/plugins](https://github.com/cursor/plugins)), MIT, Copyright (c) 2026 Lauren Tan: see `LICENSE`.
+When no playbook fits, design one before code, so a reviewer who steps away can audit the plan the work followed. Adapted from pstack's figure-it-out and show-me-your-work ([cursor/plugins](https://github.com/cursor/plugins)), MIT, Copyright (c) 2026 Lauren Tan: see `LICENSE`.
 
-A narrower skill wins when one fits: `samstack:architect` for one design, `samstack:swarm` for a sweep, `samstack:arena` for candidates at one artifact, `samstack:interrogate` for an adversarial pass. This skill is the playbook that calls them when they help.
+A narrower skill wins when one fits: `samstack:architect`, `samstack:swarm`, `samstack:arena`, `samstack:interrogate`.
 
-## Phase A: Frame
+## Frame
 
-Ground first, then commit. Before the run, be able to state:
+In a few lines, then go on without a go-ahead:
 
-- **The definition of done as a falsifiable predicate:** a result a command or a loop can show true or false on the real product (`samstack:testing`).
-- **Scope, quantified:** rough units and effort, and the blockers that grounding turned up.
-- **The rigor level, biased high.** A one-way door or a wide blast radius (`samstack:stability`) gets more, and a reversible low-stakes step gets less. Rigor is gates and artifacts, not trying harder.
+- **Done as a falsifiable predicate** a command or loop can show true or false on the real product (`samstack:testing`).
+- **Scope, quantified:** rough units and the blockers grounding turned up.
+- **Rigor level, biased high** for one-way doors or wide blast radius. Rigor is gates and artifacts, not trying harder.
 
-Write the framing in a few lines and go on. A long run needs no go-ahead and has no checkpoint short of done: reversible calls are yours, stated in a line so the user can redirect them. Ask only what only the user knows, name the unblocking question, and keep working on everything that doesn't depend on it.
+## Design the workflow
 
-## Phase B: Design the workflow
+- Atomic units that each land on their own; riskiest unknown first; the verification harness and a pre-change baseline before the features.
+- `samstack:architect` for a one-way-door decision, `samstack:arena` when it's contested.
+- Fan out only across seams (`samstack:parallelism`).
+- Landing: small flat PRs, at most two stacked; everything produced lands in this work's PRs or is dropped.
+- Write the phase list down; it is what the human reviews.
 
-Decompose into atomic units that each land on their own. Sequence the riskiest unknown first, and build the scaffold and the verification before the features.
+## Run
 
-- **Build the verification harness before the work,** with a baseline captured from the pre-change state, so each check reads as old value against new value.
-- **Use `samstack:architect` for a one-way-door design decision,** and `samstack:arena` when that decision is contested. Mechanical work whose shape is already concrete goes straight on.
-- **Decide what fans out.** Parallelize only across seams, each worker on its own worktree or branch, and keep the fan-out small (`samstack:parallelism`). A sweep suits `samstack:swarm`.
-- **Plan the landing:** small PRs, one per independent unit, at most two stacked so each stays reviewable. Everything the run produces lands in the PRs of the one piece of work this is, or is dropped.
-- **Write the phase list down.** The list is what the human reviews.
+Each unit: hypothesis, smallest change, measure against the predicate on the real artifact, keep or undo, verify before the next. Check delegated work with something other than the worker. If the gate is wrong, fix it in its own change, never route around it. Verdicts are `VERIFIED`, `NOT VERIFIED` or `INCONCLUSIVE`; inconclusive is not a pass.
 
-Then execute the design, running each step under Phase C and writing Phase D's log as each step lands rather than at the end, while the reasons are fresh.
+## Audit trail
 
-## Phase C: Run the loop
+One append-only TSV in a scratch folder out of git, one row per decision, single-line cells: `ts`, `phase`, `decision`, `why`, `evidence`, `result`. Evidence is a pointer that resolves (commit, PR, `file:line`, artifact path). Log forks, finished units with their result, pivots with their trigger, blockers, gate fixes. A wrong call gets a superseding row; the old row stays. Write rows as each step lands. Before handing back, check every row's evidence resolves. Put the trail in the PR when a reviewer needs it.
 
-Each unit is an experiment. State the hypothesis, make the smallest change, measure against the predicate on the real artifact, keep the change if it advanced the predicate, and revert it if it didn't. Verify each unit before starting the next, so a failure points at one change rather than a batch.
+## Hand back
 
-- Verify by inspecting the artifact rather than a self-report, which can claim what didn't happen. When something passes too easily, suspect the observation method before the system.
-- When work is delegated, check it against the predicate with something other than the worker, such as a read-only subagent or your own run. If a worker games the gate, reset and harden the contract. If the gate itself is wrong, fix the gate in its own change rather than routing around it.
-- A verdict is `VERIFIED`, `NOT VERIFIED` or `INCONCLUSIVE`. Inconclusive is not a pass, and a negative is reported, not hidden.
-
-## Phase D: Keep the audit trail
-
-Keep one append-only log, a TSV with one row per decision and single-line cells: `ts`, `phase`, `decision`, `why`, `evidence`, `result`. Write each row as you would tell a teammate what you did, in plain words. Evidence is a pointer that resolves (a commit, a PR, `file:line`, an artifact path), not a paragraph.
-
-- Log the fork chosen, the unit finished with its verification result, the pivot or revert with its trigger, the blocker surfaced and the gate fixed. Skip the trivial.
-- A wrong call gets a new row that supersedes it, leaving the old row in place so the trail shows what was believed when.
-- The log is a working artifact, kept in a scratch folder out of git. Put it in the PR description or the ticket when a reviewer needs the trail to trust the result.
-- Before handing back, read the log against what actually happened: every row maps to a real decision, each row's evidence resolves, and a fork or abandoned approach that shaped the work is logged.
-
-The trail plus the diff is what lets the human come back and trust the work.
-
-## Phase E: Verify and hand back
-
-Check the whole against the Phase A predicate on the real product, not just the harness. Turn any correction that recurred into a check, a lint or a script (`samstack:code-quality`).
-
-Your reply opens with the answer: verified or not against the predicate. Then the playbook you designed, the rigor level and why, the trail's location, and what is still open.
+Check the whole against the predicate on the real product. Reply with verified or not first, then the playbook, rigor level and why, the trail's path, and what is open.

@@ -5,53 +5,27 @@ description: "Several candidates attempt one task; pick a base and graft the bes
 
 # Arena
 
-N candidates attempt the same task, one reads them all, builds on the strongest and grafts in what the others did better. Adapted from pstack's arena ([cursor/plugins](https://github.com/cursor/plugins)), MIT, Copyright (c) 2026 Lauren Tan: see `LICENSE`.
+N candidates attempt the same task; you build on the strongest and graft in what the others did better. Adapted from pstack's arena ([cursor/plugins](https://github.com/cursor/plugins)), MIT, Copyright (c) 2026 Lauren Tan: see `LICENSE`. Skip it when the shape is settled or the work is mechanical; use `samstack:architect` for a design you can rank by thinking.
 
-An arena costs N attempts. Skip it when the shape is already settled or the work is mechanical, and use `samstack:architect` for a design you can rank by thinking alone.
+## Frame
 
-## Phase A: Frame
+1. State the artifact. Every candidate gets the same prompt.
+2. Write a 3–6 criterion rubric for the picker and judge only; candidates see only the task.
+3. Three candidates by default, two minimum. Count them and the judge against the session cap; near it, cut candidates, not the judge. Vary `model` across candidates when more than one is offered; with one model, give each a different design direction.
+4. Each candidate gets its own output: `isolation: "worktree"` for code, a scratch folder otherwise. Candidates never push, open PRs or file tickets.
 
-Every candidate gets the same prompt, so the prompt is the contract.
+## Fan out and judge
 
-1. State the artifact each candidate produces.
-2. Derive the rubric: 3 to 6 concrete, gradeable criteria for what success means on *this* task. It is for the picker and the judge. Candidates see only the task.
-3. Choose the runners: three is a good default, and two the least that still compares anything. They are live sessions, and so is the judge, so count them against the cap in `samstack:parallelism`; near the cap, run fewer candidates, not no judge. Vary the `model` across candidates when the `Agent` tool offers more than one, because one model given one brief tends to converge on one answer. With one model, give each candidate a different design direction in its brief, or repeat the same brief when the work is generation-bound and not judgment-sensitive.
-4. Give each candidate its own output location. For code, that is `isolation: "worktree"` on the `Agent` call. For anything else, a scratch folder outside the repo. Separate paths keep one candidate from overwriting another. Candidates leave pushes, PRs and tickets to you, since only the synthesized artifact lands.
+Launch all N in one message, each brief self-contained, asking for the artifact plus a short rationale naming the alternatives it rejected. Go on with N-1 if one produces nothing.
 
-## Phase B: Fan out
+When stakes justify it, run one read-only `Explore` judge on a different model, scoring candidates by path label against the rubric and recommending a base. Say so if you skip it.
 
-Launch all N candidates in one message. Each brief stands alone: the task, the path to the shared grounding, its own output path, and an instruction to produce the artifact plus a short rationale naming the alternatives it considered and what it rejected. A subagent can't ask you anything, so an ambiguity in the brief comes back as a guess.
+## Pick and graft
 
-If a candidate produces nothing, go on with N-1 and note the dropout.
+Read every candidate end to end and score criterion by criterion; compare with the judge, and if you disagree read both rationales. Pick the base a maintainer can extend most easily; on a tie, the cleaner boundary or smaller API. Port one or two things from each loser by hand. If candidates converge, ship the consensus; if they diverge wildly, reframe and re-run once.
 
-## Phase C: Cross-judge
+## Verify and land
 
-Once every candidate is in, a second opinion guards against your own bias toward one candidate. When the stakes justify it, launch one read-only judge: a subagent of the `Explore` type, told to leave files as they are, on a different model from the candidates when there is one. It scores each candidate, by path label and not by model, on each rubric criterion, and recommends a base. It runs while you read in Phase D. When you skip it, say so in the synthesis note.
+Prove the synthesized artifact with a loop (`samstack:testing`). Remove every candidate worktree and folder by name. The artifact lands in the one piece of work's PRs or is dropped; no candidate branch outlives the run.
 
-## Phase D: Pick a base
-
-Read every candidate end to end before picking. Score each against the rubric one criterion at a time, not on holistic feel, and compare with the judge. Agreement on the base confirms the pick. Disagreement means one of you is biased or the rubric was ambiguous: read both rationales before deciding.
-
-Pick the base a future maintainer can extend most easily without breaking invariants. When two feel tied, prefer the cleaner boundary or the smaller API.
-
-## Phase E: Graft
-
-Walk each losing candidate once more for what is worth porting into the base: one or two things each, not most of it. Fold each graft in by hand, so the result stays coherent under one mental model. Pasting a graft in mechanically gives a patchwork.
-
-If the candidates converge on one shape, that is strong agreement: ship the consensus and skip the graft. If they diverge wildly, Phase A was under-specified. Reframe the task and re-run once rather than averaging the divergence.
-
-## Phase F: Verify
-
-Prove the synthesized artifact as you would any other change: a verification loop on the real thing (`samstack:testing`). If verification finds a problem the arena missed, either Phase A was wrong (reframe and re-run) or a candidate caught it and you missed the graft (back to Phase E).
-
-Then remove every candidate worktree and scratch folder by the name you made it under, and keep nothing but the synthesized artifact.
-
-## Landing it
-
-The arena belongs to one piece of work with one ticket or note. Its synthesized artifact lands in that work's PRs, small and flat, with at most two stacked so each stays reviewable, or it is dropped. No candidate branch outlives the run, and no ticket is filed for an idea that lost.
-
-## Output
-
-One synthesized artifact, and a short synthesis note in the PR description or the ticket: the base and why, the judge's verdict or that it was skipped, each graft with its source candidate, what was rejected and why, any convergence or dropouts, and the verification result.
-
-Your reply to the user opens with the answer, which shape won and where it is, and stops there unless they ask for the note.
+The PR or ticket gets a synthesis note: base and why, the judge's verdict or that it was skipped, each graft and its source, rejections, dropouts, verification. The reply to the user says which shape won and where it is, and stops.
