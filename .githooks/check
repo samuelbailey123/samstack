@@ -13,11 +13,9 @@ BOOSTER = re.compile(r"\b(?:MUST|NEVER|ALWAYS|IMPORTANT|CRITICAL|[Mm]ust|[Mm]and
 DESCRIPTION = 210
 BUDGET = {"SKILL.md": 60, "lessons.md": 40}
 OVER = {
-    "code-quality/SKILL.md": 85,
-    "code-quality/lessons.md": 51,
-    "statechart/SKILL.md": 88,
-    "testing/SKILL.md": 153,
-    "testing/lessons.md": 72,
+    "code-quality/lessons.md": 47,
+    "testing/SKILL.md": 98,
+    "testing/lessons.md": 66,
 }
 problems = []
 

@@ -1,46 +1,30 @@
 ---
 name: security
-description: The security audit gate and its trigger surfaces. Use when a diff touches auth, secrets, storage, uploads, headers, CORS, raw SQL or user-controlled URLs, or before a destructive operation.
+description: The post-merge security pass and its trigger surfaces. Use when a diff touches auth, secrets, storage, uploads, headers, CORS, raw SQL or user-controlled URLs.
 ---
 
 # Security
 
-## The gate
+## The pass
 
-**Every change that touches a security-relevant surface gets a dedicated security pass after it merges, as the last step of its own work.** It is not a PR gate: the pre-PR hook and the change's loops decide when a PR merges (`samstack:testing`), and the pass follows on `main`. The pass exists because security debt slips in where nobody thought to look.
+A change that adds or rewrites a trigger surface gets a security pass **after it merges**, as the last step of its own work: call the Skill tool with "samstack:interrogate". It is not a PR gate. A change that only deletes code skips it.
 
 ### Trigger surfaces
 
-- **Data exposure / storage** — buckets and CDN (public vs private, signed URLs), file uploads, publicly-fetchable URLs, PII in responses or logs, `NEXT_PUBLIC_` and other client-shipped values.
-- **AuthN / AuthZ** — new or changed routes and handlers, ownership and permission checks (IDOR), admin gates, session/cookie/JWT config, proxy and trust boundaries, cron and webhook secrets.
-- **Secrets & credentials** — token, key and password handling, env wiring, signing and compare logic.
-- **Money and trust** — billing, signing and updaters, crypto, and migrations of stored data.
-- **Pipelines** — CI and hooks, which run with the repo's credentials and decide what ships.
-- **Injection** — raw SQL (`$queryRawUnsafe`), `dangerouslySetInnerHTML`, user-controlled URLs reaching `fetch` (SSRF), deserialization, shell calls.
-- **Security config** — CSP and headers, CORS, cookie flags, rate limiting, dependency bumps carrying known CVEs.
+- **Data exposure:** buckets and CDN (public vs signed URLs), uploads, publicly fetchable URLs, PII in responses or logs, `NEXT_PUBLIC_` and other client-shipped values.
+- **AuthN / AuthZ:** new or changed routes, ownership checks (IDOR), admin gates, session/cookie/JWT config, proxy trust, cron and webhook secrets.
+- **Secrets, signing, billing, updaters, crypto, migrations of stored data.**
+- **CI and hooks**, which run with the repo's credentials.
+- **Injection:** `$queryRawUnsafe`, `dangerouslySetInnerHTML`, user URLs reaching `fetch` (SSRF), deserialization, shell calls.
+- **Security config:** CSP and headers, CORS, cookie flags, rate limits, dependency bumps with known CVEs.
 
-### How to satisfy it
+### Running it
 
-- **Size floor.** A diff under ~50 lines touching none of the surfaces above gets an inline self-review against this file, noted explicitly. A diff that changes a trigger surface gets an independent reviewer, because its author misses what they didn't think to look at: a security-review subagent or command (a `security-auditor` agent, if you keep one). A substantial or cross-cutting change gets an adversarially-verified audit: multi-lens scan, then refute-by-default verification, not a rubber stamp. Call the Skill tool with "samstack:interrogate" for it: adversaries try to break the change, and only findings a run proves survive.
-- **Brief the auditor on designed behaviour** — what the system deliberately collects and stores — so intended behaviour isn't reported as a leak. A finding names concrete exposure; it does not re-litigate a design decision.
-- **A finding's proof is a verification loop** on a scratch home that shows the exposure before the fix and its absence after, with made-up data and throwaway keys (`samstack:testing`, "Core loops on a scratch home").
-- **Findings are fixed in the work that finds them.** Anything severe is fixed before anything else ships. The rest go into that same work's PRs, or are dropped, rather than filed for later where it would sit unfixed.
-- **Pre-existing debt counts.** A weakness you find while working is a finding the moment you see it, even though you didn't introduce it.
-
-## Credentials
-
-A credential lives in an env var, a secret manager or permissioned config, stays an unexpanded variable in commands, and stays out of output, logs, notes, tickets and commits, which outlive the session and reach people without access to the secret.
-
-Validate, sanitise and type-check inputs before processing. File and process operations follow least privilege and verify existence and permissions first. Log sensitive operations but not their values, since logs travel further than the data's own permissions.
-
-## Operational safety
-
-**Act as the last safety gate.** Assume no permission prompt will stop a bad command.
-
-Before anything destructive or irreversible: explain what it will do, prefer the dry run (`terraform plan`, `kubectl diff`, `--dry-run`), verify preconditions, and get explicit confirmation. Look at the target before deleting or overwriting it.
-
-Availability-degrading operations (restarts, shared-config changes, deploys) are governed by `samstack:stability`.
+- **Brief the auditors on designed behaviour** (what the system deliberately collects and stores), so intent isn't reported as a leak.
+- **A finding's proof is a loop** on a scratch home showing the exposure before the fix and its absence after, with made-up data and throwaway keys (`samstack:testing`, "Core loops on a scratch home").
+- **Findings are fixed in the work that found them**, severe ones before anything else ships; the rest land in that work's PRs or are dropped, never filed for later.
+- **Pre-existing debt you see is a finding**, though you didn't introduce it.
 
 ## Lessons
 
-Past mistakes in this area, one line each: [`lessons.md`](lessons.md). Grep it for the tool or symptom in front of you.
+[`lessons.md`](lessons.md), one line each. Grep it for the tool or symptom in front of you.
