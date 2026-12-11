@@ -1,6 +1,6 @@
 ---
 name: code-quality
-description: "Standards for shipped code: no comments, idempotency, lean repos, and turning a repeated mistake into a check. Use when writing non-trivial code, adding or moving files, or after a correction."
+description: "Standards for shipped code: no comments, logging, idempotency, lean repos, and turning a repeated mistake into a check. Use when writing non-trivial code, adding or moving files, or after a correction."
 ---
 
 # Code quality
@@ -21,7 +21,8 @@ description: "Standards for shipped code: no comments, idempotency, lean repos, 
 
 - **No comments.** Names, types and structure carry the meaning. The [starter kit's](../../kit/README.md) `no-comments` lint refuses a new one and says what may stay (licence, vendor quirk with link, formatter directive).
 - Stubs, fallbacks and made-up data stay in verification loops, never in production code.
-- **Idempotency.** Code and commands converge however many times they run and wherever the last run stopped: read current state, diff against the goal, apply the difference. Leftovers (locks, temp files, claimed jobs) are recognisable as stale by the next run; write to a temp path and rename. Concurrent writers each get their own file, key or branch, merged where read; two workers writing their own fields of one `state.json` is still shared mutation. Where something isn't idempotent, say so and offer an idempotent alternative.
+- **Idempotency.** Code and commands converge however many times they run and wherever the last run stopped: read current state, diff against the goal, apply the difference. Leftovers (locks, temp files, claimed jobs) are recognisable as stale by the next run; write to a temp path and rename. Concurrent writers each get their own file, key or branch, merged where read; two workers writing their own fields of one `state.json` is still shared mutation. Serialise structurally (a lockfile, one writer, compare-and-swap) only when one shared target is a real invariant; instructions are not concurrency control. The test: what if this runs twice, or the last run crashed at each possible point? Where something isn't idempotent, say so and offer an idempotent alternative.
+- **Logging.** Every error and caught exception, every external, network, database or process call, and every significant state change is logged with structured context (timestamp, identifiers, outcome) at the right level: DEBUG flow, INFO operations, WARN recoverable, ERROR failures. Use JSON or key-value where the surface allows. The goal is any issue diagnosable from logs alone; entry and exit tracing belongs only at service, request and CLI boundaries.
 - Logs never carry secret, token, credential or PII values. Audit entries reference targets by path, not payload.
 
 ## Keep the codebase worth copying

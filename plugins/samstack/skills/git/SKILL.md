@@ -15,6 +15,7 @@ Before pushing to a branch that already has a PR, read the PR's state (`ship_sta
 
 - One commit per coherent change, not per file; unless the repo squash-merges, they land in `main` as they are.
 - Signed, so they show Verified. Let the signing agent prompt; leave its socket and git config alone.
+- **One committer: the user.** No co-author trailers and no tool attribution, in the message or anywhere else.
 
 ## Pull requests
 
@@ -28,7 +29,7 @@ gh pr merge --merge --admin --match-head-commit <head sha>
 
 ## Repositories
 
-New repos are **private** unless the user says otherwise. A throwaway repo a verification loop makes and deletes in its scratch home needs no go-ahead. Add `.claude/` and other agent-scratch dirs to `.gitignore` on first commit.
+Creating a repo, or running `git init`, needs the user to say so first. New repos are **private** unless the user says otherwise. A throwaway repo a verification loop makes and deletes in its scratch home needs no go-ahead. Add `.claude/` and other agent-scratch dirs to `.gitignore` on first commit.
 
 ## Dependent chains
 
