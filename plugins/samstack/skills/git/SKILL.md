@@ -27,6 +27,14 @@ gh pr merge --merge --admin --match-head-commit <head sha>
 
 `--match-head-commit` refuses if anything was pushed after the hook ran. Don't wait on PR CI. After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push") and watch `main`'s run; a red `main` gets a forward fix PR.
 
+Every repo publishes the hook's pass at the head as the PR's `Proof` artifact, so a reviewer reads the evidence on the PR rather than a summary of it:
+
+```bash
+gh pr-artifact publish <pr> -R <owner>/<repo> --name Proof --commit <head sha> --body-file proof.md
+```
+
+Where a hook refuses gh extensions, `gh api -X PUT repos/<owner>/<repo>/pulls/<pr>/artifacts/Proof --input -` takes `{"type": "generic", "body": …, "commit_oid": …}`. Anyone who can read the PR reads the artifact, so `proof.md` is the hook's log made plain: terminal escapes stripped, home and temp paths shortened, machine names dropped, and every token, password, `-u user:password`, key-named setting and `Authorization` header replaced. Run the repo's secret scanner over `proof.md` before publishing; a hit means the redaction missed a shape, so fix the redaction, not the log.
+
 ## Repositories
 
 Creating a repo, or running `git init`, needs the user to say so first. New repos are **private** unless the user says otherwise. A throwaway repo a verification loop makes and deletes in its scratch home needs no go-ahead. Add `.claude/` and other agent-scratch dirs to `.gitignore` on first commit.

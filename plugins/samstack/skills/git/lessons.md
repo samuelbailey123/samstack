@@ -12,6 +12,7 @@ One line each, dated. Delete a line once a check enforces it.
 - **Rerun the red SHA before blaming a commit** (2026-09-01). A diagnostic that only speaks on failure gives nothing on green; say "no number exists".
 - **Check githubstatus.com first** when CI misbehaves (2026-08-06); an Actions outage looked like dead runners and prod CI was restarted on a misdiagnosis.
 - **A job log grep matches the step's own source echo** (2026-10-19); filter the echo before counting.
+- **A Proof redaction lags the secret scanner** (2026-12-15): one printed `curl -u` passwords, key-named settings and npm and Stripe keys that gitleaks flags. Plant one line holding every shape the scanner's rules name, and check none survives.
 
 - **`gh pr merge --delete-branch` on a stack base closes the dependent PR** for good (2026-10-15). Merge without it, `gh pr edit N --base main`, then delete. Never delete a branch a worktree has checked out.
 - **Push the rebase before retargeting** a stacked PR (2026-10-18), or a conflict-fixer bot fires on DIRTY: `git push --force-with-lease=<branch>:<fetched sha>`, then retarget.
