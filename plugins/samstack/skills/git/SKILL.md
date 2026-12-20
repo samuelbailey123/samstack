@@ -14,7 +14,7 @@ Before pushing to a branch that already has a PR, read the PR's state (`ship_sta
 ## Commits
 
 - One commit per coherent change, not per file; unless the repo squash-merges, they land in `main` as they are.
-- Signed, so they show Verified. Let the signing agent prompt; leave its socket and git config alone.
+- Signed, so they show Verified. Use the configured signer. If it fails, diagnose its error without changing the socket or Git configuration.
 - **One committer: the user.** No co-author trailers and no tool attribution, in the message or anywhere else.
 
 ## Pull requests

@@ -16,7 +16,7 @@ Each section fills in the steps of a loop from [SKILL.md](../SKILL.md) for one k
 ## iOS and iPadOS app
 
 - **Build:** for the simulator, incrementally (`xcodebuild build -scheme <App> -destination 'platform=iOS Simulator,id=<udid>' -derivedDataPath <worktree build folder>`).
-- **Scratch home:** a simulator device the loop creates for the run (`xcrun simctl create`) and deletes by UDID at cleanup (`xcrun simctl delete <udid>`). It never touches a device someone else uses, and devices don't pile up on disk.
+- **Scratch home:** reuse one existing simulator reserved for verification with an isolated test bundle and scratch data. Leave personal devices and their data untouched. Follow the host’s device policy if no reserved device is available.
 - **Seed:** install the app, then write made-up data, produced by the app's own code, into its container (`xcrun simctl get_app_container <udid> <bundle id> data`). To prove persistence, hash the file before and after.
 - **Launch:** `xcrun simctl launch <udid> <bundle id> <launch arguments>`.
 - **Drive:** deep links (`xcrun simctl openurl`) and launch arguments where they reach the change. Otherwise use an XCUITest runner as the driver: it presses accessibility identifiers, saves evidence, and checks only the end state.
