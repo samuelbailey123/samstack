@@ -21,7 +21,7 @@ Plain words, said the way one person catches another up. Say what changed for th
 
 1. **One sentence:** what waits on them, or that nothing does. If nothing happened and nothing waits, say so and stop.
 2. **What happened**, under 100 words: screenshots the work produced and any diagram first, then one bullet per thing they asked for, saying what came of it and whether it is done, running, failed or unchecked. Done only once nothing waits on them. Name bugs fixed on the way. At most three lines on what changes what they know, then one line of work left that you can do.
-3. **Action items**, ~30 words each, kept whole however many there are. Ask the call (merge, approve, pick) with your pick, including anything that has to happen first or can't be undone. One item: one bullet with call, pick, user effect, evidence, risk. Shared call: state call and pick once, then one bullet per item, riskiest first, each with its risk even when low ("Low risk: only the colors change"). Between options: each option's gain and cost, which are its risk. Say what waiting costs only when it is more than delay.
+3. **Action items**, ~30 words each, kept whole however many there are. Use the host’s question control when a decision is needed. Ask for the decision with your recommendation first, including anything that has to happen first or can't be undone. One item: one bullet with call, pick, user effect, evidence, risk. Shared call: state call and pick once, then one bullet per item, riskiest first, each with its risk even when low ("Low risk: only the colors change"). Between options: each option's gain and cost, which are its risk. Say what waiting costs only when it is more than delay.
 
 ## Visuals
 

@@ -7,7 +7,7 @@ description: "Design and build web interfaces that are simple, obvious to use an
 
 ## Show it rendered
 
-When a visual decision needs showing or choosing, build it with the real tokens, fonts and components, because nobody can judge a design from an ASCII wireframe or a description of it. When the choice is open, build two or three polished variants side by side.
+When a visual decision needs showing or choosing, build it with the real tokens, fonts and components, because nobody can judge a design from an ASCII wireframe or a description of it. When a style is described only by feel, get one example first. Show alternatives side by side when the user wants a choice.
 
 ## Greenfield or in a system
 
