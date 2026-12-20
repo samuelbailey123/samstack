@@ -23,6 +23,7 @@ Their descriptions carry these triggers, so Claude picks them up on its own. Say
 
 | Situation | Skill |
 |---|---|
+| “Make it better”, “feels slow” or “polish this” when the outcome is still implicit | `make-it-better` |
 | A build adds a module, an interface or a schema, and the first shape that comes to mind would stick | `architect` |
 | Two shapes you can't rank without seeing them built, or a one-way door | `arena` |
 | A large migration or an ambitious multi-part change with no narrower playbook, or work reviewed after stepping away | `figure-it-out` |
