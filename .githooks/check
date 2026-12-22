@@ -14,7 +14,7 @@ DESCRIPTION = 210
 BUDGET = {"SKILL.md": 60, "lessons.md": 40}
 OVER = {
     "code-quality/lessons.md": 47,
-    "testing/SKILL.md": 98,
+    "testing/SKILL.md": 81,
     "testing/lessons.md": 66,
 }
 problems = []

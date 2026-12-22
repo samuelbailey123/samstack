@@ -1,11 +1,11 @@
 ---
 name: ketchup
-description: "Catch the user up on what changed and list every call waiting on them, decidable from the reply alone. Use for 'catch me up', 'what did I miss', 'what's waiting on me', or a return to a long session."
+description: "Catch the user up on what changed and list every call waiting on them. Use for 'catch me up', 'what did I miss', 'what's waiting on me', a return to a long session, or a 'ketchup video'."
 ---
 
 # Ketchup
 
-Catch the user up on what changed since the last message they wrote before this request, then lay out every call waiting on them so they can make it from the reply alone. Adapted from pstack's ketchup ([cursor/plugins](https://github.com/cursor/plugins)), MIT, Copyright (c) 2026 Lauren Tan: see `LICENSE`.
+Catch the user up on what changed since the last message they wrote before this request, then lay out every call waiting on them so they can make it from the reply alone. Adapted from pstack's ketchup and ketchup-video ([cursor/plugins](https://github.com/cursor/plugins)), MIT, Copyright (c) 2026 Lauren Tan: see `LICENSE`.
 
 Notifications and subagent results are not the user's messages; assume they remember their last message and nothing after.
 
@@ -27,4 +27,4 @@ Plain words, said the way one person catches another up. Say what changed for th
 
 A visual is a screenshot, Mermaid diagram, rendered chart or recording; a Markdown table is not one. Draw only what connects (a system, a PR stack with states, before and after, options side by side), at most six boxes of at most eight plain words. Embed screenshots inline; mark a visible change without one "No screenshot yet". Use only measured numbers and captured screens; link only artifacts that exist. Each fact once.
 
-For a video catch-up: `samstack:ketchup-video`.
+When they ask for a video, follow [references/video.md](references/video.md).

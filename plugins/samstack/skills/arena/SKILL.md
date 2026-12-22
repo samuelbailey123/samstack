@@ -11,7 +11,7 @@ N candidates attempt the same task; you build on the strongest and graft in what
 
 1. State the artifact. Every candidate gets the same prompt.
 2. Write a 3–6 criterion rubric for the picker and judge only; candidates see only the task.
-3. Three candidates by default, two minimum. Count them and the judge against the session cap; near it, cut candidates, not the judge. Vary `model` across candidates when more than one is offered; with one model, give each a different design direction.
+3. Three candidates by default, two minimum. Count them and the judge against the owner's session cap; near it, cut candidates, not the judge. Vary `model` across candidates when more than one is offered; with one model, give each a different design direction.
 4. Each candidate gets its own output: `isolation: "worktree"` for code, a scratch folder otherwise. Candidates never push, open PRs or file tickets.
 
 ## Fan out and judge

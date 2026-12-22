@@ -1,15 +1,15 @@
 ---
 name: git
-description: Branch, commit, PR and push discipline. Use when committing, pushing, opening a PR, or creating a repo.
+description: Branch, commit, PR, push and worktree discipline. Use when committing, pushing, opening or merging a PR, or creating a repo or worktree.
 ---
 
 # Git
 
 ## Pushing
 
-Nothing is pushed to `main` or `master`; it goes through a PR. Any other branch needs nobody's go-ahead: push it, open the PR, and report it done. Amend or re-sign with `--force-with-lease --force-if-includes` as flags on the command, leaving git config alone. A bare `--force` asks first.
+Work reaches `main` through a PR. Any other branch needs nobody's go-ahead: push it, open the PR, and report it done. Amend or re-sign with `--force-with-lease --force-if-includes` as flags on the command, leaving git config alone. A bare `--force` asks first.
 
-Before pushing to a branch that already has a PR, read the PR's state (`ship_status` where Houston is connected, else `gh pr view`). If it is merged or closed, branch fresh from the default branch and cherry-pick; pushing there silently orphans the work.
+Before pushing to a branch that already has a PR, read the PR's state. If it is merged or closed, branch fresh from the default branch and cherry-pick; pushing there silently orphans the work.
 
 ## Commits
 
@@ -19,13 +19,15 @@ Before pushing to a branch that already has a PR, read the PR's state (`ship_sta
 
 ## Pull requests
 
-Fill the description from the commits, link the ticket, name the evidence (`samstack:testing`). PR CI gates nothing; the pre-PR hook is the gate. Merge with:
+The body names the evidence (`samstack:testing`) and links the ticket if there is one.
+
+The pre-PR hook is the merge gate. Don't wait on PR CI, unless the repo has no hook, or its CONTRIBUTING or the procedure you are following asks for green CI. Merge the head that passed, so anything pushed since is refused:
 
 ```bash
 gh pr merge --merge --admin --match-head-commit <head sha>
 ```
 
-`--match-head-commit` refuses if anything was pushed after the hook ran. Don't wait on PR CI. After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push") and watch `main`'s run; a red `main` gets a forward fix PR.
+After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push").
 
 Every repo publishes the hook's pass at the head as the PR's `Proof` artifact, so a reviewer reads the evidence on the PR rather than a summary of it:
 
@@ -37,11 +39,19 @@ Where a hook refuses gh extensions, `gh api -X PUT repos/<owner>/<repo>/pulls/<p
 
 ## Repositories
 
-Creating a repo, or running `git init`, needs the user to say so first. New repos are **private** unless the user says otherwise. A throwaway repo a verification loop makes and deletes in its scratch home needs no go-ahead. Add `.claude/` and other agent-scratch dirs to `.gitignore` on first commit.
+Creating a repo, or running `git init`, needs the user to say so first, except for the throwaway repo a verification loop makes and deletes in its scratch home. New repos are **private** unless the user says otherwise. Add `.claude/` and other agent-scratch dirs to `.gitignore` on first commit.
+
+## Worktrees
+
+For parallel work that could collide, or a risky change; single-file and read-only work skips it.
+
+- **It gets no ignored files.** Copy `.env` and friends in, or list them in `.worktreeinclude` for one Claude Code makes.
+- **Remove by identity, not history:** only when `git worktree list` shows it on your branch and its commits are on the remote. Leave other agents' worktrees alone whatever their state.
+- A worktree of `~/.claude` goes **outside** `~/.claude`.
 
 ## Dependent chains
 
-When change B builds on unmerged change A, stack at most two PRs, base the upper PR on the lower branch, and keep the whole stack in one worktree with one agent: `git rebase --update-refs` silently skips a branch checked out in another worktree. Merge bottom-up; retarget the upper PR before deleting the merged branch, or GitHub closes it. Independent changes stay one flat PR each.
+When change B builds on unmerged change A, stack at most two PRs, base the upper PR on the lower branch, and keep the whole stack in one worktree with one agent: `git rebase --update-refs` silently skips a branch checked out in another worktree. Merge bottom-up; retarget the upper PR before deleting the merged branch, or GitHub closes it for good. Independent changes stay one flat PR each.
 
 ## Lessons
 

@@ -14,3 +14,6 @@ One line each, dated. Delete a line once a check enforces it.
 - **Prisma 7 generate needs `DATABASE_URL`** (2026-09-09). `DATABASE_URL=postgresql://ci:ci@localhost:5432/ci npx prisma generate` for generate/typecheck/tests; source `.env.local` only for `db push`/`migrate diff` after checking it isn't production, and preview with `migrate diff --script`.
 - **Apple's portal capability summary omits entitlements** (2026-08-09); decode the profile.
 - **`colima delete` leaves qcow2 disks** (2026-05-29); remove them by hand.
+- **A secret shown once goes clipboard to file** (2026-10-06). `umask 077; printf 'KEY=%s\n' "$(pbpaste | tr -d '\r\n')" >> ~/.config/<app>/<name>.env`, then `pbcopy </dev/null`; verify with `awk -F= '{print $1, length($2)}'`.
+- **A strict CSP kills direct-to-storage uploads** (2026-09-10). `connect-src 'self'` makes a presigned PUT fail as "Failed to fetch" with a clean preflight. Control: `fetch('https://api.github.com/zen')` from the same page; if it fails too, it's CSP. Add the storage origin to `connect-src` (and `img-src` for redirected images).
+- **Rotate a Vercel credential after the redeploy** (2026-09-10). Functions read env at deploy time: add the new credential, redeploy, verify with a real request, then revoke the old one.

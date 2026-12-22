@@ -41,7 +41,7 @@ Dev tooling reclaims nothing. Simulator devices are the biggest and least visibl
 - **Before fanning out:** `df -h /System/Volumes/Data`. Under ~50 GB free, reclaim first or reduce concurrency.
 - **Simulators:** delete devices for runtimes nothing targets. `xcrun simctl delete` takes UDIDs, names, `unavailable` or `all`; a runtime identifier fails with `Invalid device`, so take UDIDs from `simctl list devices -j`. `xcrun simctl erase <udid>` shrinks a bloated in-use device.
 - **DerivedData:** scope deletion to the project unless the user agrees to a machine-wide purge.
-- **Merged worktrees:** `git worktree remove <path>` then `git branch -d <branch>`; `git worktree prune` clears entries whose folders are gone. If `remove` refuses for uncommitted changes, leave it standing. Never remove another agent's worktree.
+- **Merged worktrees:** remove your own by the rule in `samstack:git`, "Worktrees". If `git worktree remove` refuses for uncommitted changes, leave it standing.
 
 Sweep before ending a session that spawned worktrees, and report what was freed.
 

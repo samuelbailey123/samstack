@@ -7,7 +7,7 @@ description: "Standards for shipped code: no comments, logging, idempotency, lea
 
 ## Design
 
-**Subtract before you add.** Delete dead paths, one-caller wrappers and single-implementation adapters before building on top. Before adding a module, interface or schema, call the Skill tool with "samstack:architect".
+**Subtract before you add.** Delete dead paths, one-caller wrappers and single-implementation adapters before building on top.
 
 ## Types and shape
 
@@ -38,10 +38,9 @@ Agents copy the nearest example. One correction is enough: make the next one imp
 ## Lean repos
 
 - **The root** holds only what the toolchain requires, a short current README (no ASCII art), CONTRIBUTING, CHANGELOG, licence, and dot-configs a tool reads. Other docs go in `docs/`.
-- **No CLAUDE.md, AGENTS.md or GEMINI.md** in a repo. CONTRIBUTING and its enforcing files say how to change, test and merge.
+- **No CLAUDE.md, AGENTS.md or GEMINI.md** written by hand in a repo. CONTRIBUTING and its enforcing files say how to change, test and merge. A block a tool writes stays: `next dev` puts its own in AGENTS.md on every run, so commit it, or set `agentRules: false` in the Next.js config.
 - **Each platform's app sits under one parent** (`mobile/android`, `mobile/ipad`).
 - **A committed script stays only if something calls it:** CI, a hook, the release, or CONTRIBUTING.
-- **Old code is replaced, not kept beside the new**; delete the old way in its own small PR.
 - **Before removing or moving anything,** find every import, script, CI job, hook, doc and link that uses it, update each, and prove the build or loop still runs.
 
 ## Lessons

@@ -12,4 +12,4 @@ Adapted from pstack's architect ([cursor/plugins](https://github.com/cursor/plug
 3. **Pick the one where each piece of state has one owner, each task has one way, and callers know least.** One line on why it won goes in the PR or ticket.
 4. **When the code fights a boundary, or a workaround shows up twice,** redesign from the boundary.
 
-Seams and merging shallow modules: [references/deep-modules.md](references/deep-modules.md). Contested or one-way-door design you can't rank without seeing built: `samstack:arena`. A multi-part change where the design is the playbook: `samstack:figure-it-out`.
+Seams and merging shallow modules: [references/deep-modules.md](references/deep-modules.md). Contested or one-way-door design you can't rank without seeing built: `samstack:arena`.
