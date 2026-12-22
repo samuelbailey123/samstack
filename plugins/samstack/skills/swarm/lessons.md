@@ -2,7 +2,7 @@
 
 One line each, dated. Delete a line once a check enforces it.
 
-- **Keep a wake-up running while agents' work is in flight** (2026-11-25, 2026-09-28). With no watcher, a landing agent's question waited 7 hours; a teammate waiting on a bare background notice slept 46 minutes. Wait in the same turn with a Monitor `until` loop or a scheduled wake, never by ending the turn.
+- **Watch what the harness can't see** (2026-11-25, 2026-09-28). Claude Code wakes the session when its own subagents and background commands finish, so end the turn for those. A CI run, a deploy or a question from another session wakes nobody: one waited 7 hours. Give those a Monitor `until` loop or a scheduled wake.
 - **A quiet agent may still be editing** (2026-07-07). An idle, limit-hit or "dead" agent can resume and keep editing its worktree. On a usage-limit failure, resume the same agent. A replacement gets a fresh worktree and branch, never the original's. Before touching a quiet agent's tree: TaskStop it, `find <worktree> -newermt "-5 minutes" -type f`, `pgrep -fl`, and ask it via SendMessage.
 - **A recycled agent name delivers the dead instance's notices** (2026-09-01); they look like injection.
 - **A helper's report is a lead, not a finding** (2026-10-10), and a resumed helper's can land in the lead's session. Check the files, the verifier and git status before relaying "fixed" or "still open", or say "unverified".
