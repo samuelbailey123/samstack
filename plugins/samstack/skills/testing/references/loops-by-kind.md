@@ -45,6 +45,7 @@ Each section fills in the steps of a loop from [SKILL.md](../SKILL.md) for one k
   - geometry measured with `getBoundingClientRect` through `page.evaluate`;
   - latency timed from inside the page.
 - **Second view:** the API, or a database read of what the page wrote.
+- A client's website gets a Lighthouse pass (accessibility, performance, SEO) before it ships and after a page change, scores in the PR.
 - A link check follows the link to its target, rather than checking that the element exists. A click goes through the browser's own hit-testing, not a synthetic DOM event.
 
 ## Service (API, worker, daemon)
@@ -57,13 +58,14 @@ Each section fills in the steps of a loop from [SKILL.md](../SKILL.md) for one k
 - **Workers and daemons:** enqueue made-up work and wait for the result with a deadline that fails the loop when it passes, never a fixed sleep. Where the change touches the lifecycle, stop the process mid-work, restart it, and check the work completes exactly once.
 - A child process that must talk back to a server in the same process is spawned asynchronously.
 
-## Scripts and hooks
+## Scripts, hooks and CI
 
-- **Scratch home:** a temp folder, with a throwaway repo in it for anything that reads git.
-- **Drive:** run the script on made-up input, with one good case and one broken case for each thing it guards.
-- **Check:** the good case passes, and the broken case is refused with a message that names the fix. Read the script's own exit code, never one through a pipe.
+- **Scratch home:** a temp folder. For anything that reads git, a throwaway repo in it with a bare repo beside it as remote, which needs no go-ahead, or a detached worktree.
+- **Drive:** run the script, the hook or the CI job's own script on made-up input, with one good case and one broken case for each thing it guards (a lint violation, a type error, a failing loop, a planted fake secret).
+- **Check:** the good case passes and ran only what it touches. The broken case is refused with a message that names the fix. Read the script's own exit code, never one through a pipe.
 - **Evidence:** the transcript of both runs, with their exit codes.
 - Write a guard to proceed only when the good condition is provably true, so an error refuses. The shell traps are in [lessons.md](../lessons.md).
+- A one-off script owes `bash -n`, `shellcheck` or `py_compile`, one real or dry run, and a line in the PR.
 
 ## Worked example: a Mac app's kit
 

@@ -33,7 +33,7 @@ One line each, dated. Delete a line once a check enforces it.
 - **A new gating field flips fixtures to the withheld state** (2026-08-23); set it in every fixture rather than re-recording snapshots.
 - **A fixture that fails the component's schema tests only the error branch** (2026-08-16); assert formatted output, build fixtures from the schema's field names.
 - **A control needs the material that fails** (2026-08-31); simple data passed 6/6 while the suite failed 7/8.
-- **Prove the apparatus on identical input** before blaming code (2026-09-01); report rates ("7 of 8 in release").
+- **Prove the apparatus on identical input** before blaming code (2026-09-01). When numbers don't reproduce, first diff how the harness builds the thing against the shipping entry point. Report rates ("7 of 8 in release").
 - **A caught mutant can still be worthless** (2026-09-01); would a user notice it?
 
 - **Mutate in a throwaway detached worktree** (2026-08-30): `git worktree add --detach <scratch> HEAD`.
@@ -45,7 +45,6 @@ One line each, dated. Delete a line once a check enforces it.
 - **One step burning the deadline while neighbours take 30 ms** (2026-09-01) means the value never arrives, not contention.
 - **A lower bound can be paid by unrelated latency** (2026-08-31); warm up before the window and mutation-check the bound.
 - **A probe must run where the bug lives** (2026-09-01). To settle an ordering race, call the two paths in the losing order directly.
-- **Measure through the shipping entry point** (2026-08-30), and diff a harness's construction first when numbers don't reproduce.
 - **Compare against a baseline log**, not the spec (2026-08-07).
 - **Probe prod read-only before diagnosing scale** (2026-08-04), from where the app's environment lives; never copy prod credentials to a laptop.
 
@@ -64,3 +63,4 @@ One line each, dated. Delete a line once a check enforces it.
 - **`textContent` and built HTML include the RSC payload** (2026-08-31), double-counting; count tags, use `innerText`.
 - **Home-screen PWA** (2026-10-17): use `apple-mobile-web-app-status-bar-style: black`; emulate the notch with CDP `Emulation.setSafeAreaInsetsOverride` (top 59, bottom 34); sweep for inputs under 16px and `scrollWidth > clientWidth`.
 - **Design-handoff px values were computed, ~4px low** (2026-08-15); render and measure.
+- **Claude in Chrome** (2026-09-10, 2026-10-22). Clicks dispatch nothing until a screenshot activates the tab after `navigate`. `javascript_tool` returns ~1,000 chars and blanks hex hashes; `get_page_text` returns 25 KB+.

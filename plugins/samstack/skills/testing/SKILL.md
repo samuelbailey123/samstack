@@ -5,11 +5,11 @@ description: "Prove a change with a check seen red on a planted break: a lint, a
 
 # Testing: checks seen red
 
-Every change is proven by a check **seen red**: run against a planted break, it failed for the reason it names, then passed once the code was restored. The PR quotes the break and the red output. This holds in client repos too, unless the client keeps their own rules. (The author, 2026-12-01; replaces "loops, not tests".)
+Every change is proven by a check **seen red**: run against a planted break, it failed for the reason it names, then passed once the code was restored. The PR quotes the break and the red output. This holds in client repos too, unless the client keeps their own rules.
 
 ## The rules
 
-- **Every changed behaviour names its check.** One with none seen red gets one in the same PR.
+- **Every changed behaviour names its check.** If that check was never seen red, show it in the same PR. If it was, running it is enough, so a routine change stays quick.
 - **Pick the kind by where the break shows, then by speed** (faster wins when two would go red):
   - **lint or hook** for a rule about the code or a command; its error names the fix;
   - **test** for logic one direct call reaches;
@@ -18,13 +18,12 @@ Every change is proven by a check **seen red**: run against a planted break, it 
 - **One behaviour, one check.** A check another surviving check out-reds is deleted in that PR; of two equal, the faster stays.
 - **Existing checks meet the same bar.** One that asserts nothing or stays green on its break goes on sight. One pinned to internals is deleted once its behaviour has a check, not rewritten.
 - **Core is proven on the real artifact:** auth, permissions, signing, the updater, billing, secrets and crypto, stored or migrated data each owe a loop through a CLI on a scratch home, whatever tests cover the logic.
-- **CI and hooks get loops of their own** (below).
-- **A correction becomes architecture, types or a lint before a test** (`samstack:code-quality`).
+- **CI and hooks get loops of their own:** [references/loops-by-kind.md](references/loops-by-kind.md), "Scripts, hooks and CI".
 - **Coverage is a map, not a percentage.** Each check names the paths it proves; a line-coverage figure gates nothing.
 
 ## The flow in every repo
 
-1. **Before the PR,** the author's pre-PR hook runs the lints, an incremental build of only what changed, and the checks whose paths the diff touches. Once it passes, the PR opens and merges: **PR CI gates nothing.** The PR names the evidence.
+1. **Before the PR,** the author's pre-PR hook runs the lints, an incremental build of only what changed, and the checks whose paths the diff touches. Once it passes, the PR opens and merges (`samstack:git`, "Pull requests", says when CI gates too). The PR names the evidence.
 2. **After a merge,** `main`'s CI runs the lints, the build and about ten main-flow loops. Re-run a red one once to rule out a flake. Red again: land the fix forward at once in a new PR. Never revert.
 3. **Nightly,** every test and loop runs, plus fuzzing: each loop's driver fed empty, huge, malformed and out-of-order input.
 
@@ -47,7 +46,7 @@ A step that can't pass reports FAIL; never loosen it to pass. A shipped app's ki
 
 - The hook maps the diff's paths to checks via the feature map or a table, and runs only those.
 - A diff that changes no behaviour owes the lints and the build; user-visible copy or an asset also owes one loop step showing it.
-- Keep each worktree's build cache between runs. Cache the build, never a check's result.
+- Keep each worktree's build cache between runs. A check's result stands in for a new run only when every input is the same: commit, toolchain, config and data.
 
 ## Evidence
 
@@ -64,22 +63,6 @@ Every core operation is reachable from a CLI that takes a home folder (add the c
 - **Stored and migrated data:** seed the old schema, migrate, read every row back, migrate again (idempotent), then roll back.
 
 Keys, tokens and accounts are generated per run in the scratch home.
-
-## Loops for hooks and CI
-
-1. Make a throwaway repo in the scratch home (with a bare repo beside it as remote) or a detached worktree. It needs no go-ahead.
-2. Commit one broken change per kind the check guards: lint violation, type error, failing loop, planted fake secret.
-3. Run the hook or the job's own script: it exits non-zero and its message names the fix.
-4. Commit a clean change: it passes and ran only what it touches.
-5. Keep every transcript.
-
-Read the hook's own exit code, not one through a pipe. A guard that errors refuses rather than passes ([lessons.md](lessons.md)). A one-off script owes `bash -n`, `shellcheck` or `py_compile`, one real or dry run, and a line in the PR.
-
-## Review
-
-- **A finding needs the command that proves it** and its output; a finding nobody ran is dropped. A "safe" claim names the one fact it rests on and runs code to prove it.
-- TLA+ only where a flow shipped the same class of bug twice: `samstack:statechart`.
-- A client's website gets a Lighthouse pass (accessibility, performance, SEO) before it ships and after a page change, scores in the PR.
 
 ## Reproduce before you fix
 

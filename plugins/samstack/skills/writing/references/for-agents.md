@@ -15,6 +15,7 @@ A skill description is a pointer: its wording, not its target, decides whether t
 - **Model-invoked** (no `disable-model-invocation`): the description stays loaded so the agent and other skills can reach it. Use only when the agent or another skill must reach it.
 - **User-invoked** (`disable-model-invocation: true`): no context cost; only a typed `/name` fires it, and no other skill can. The description becomes a one-line human summary.
 - Reference two user-invoked skills both need lives in a plain file both point at.
+- A bare name resolves to a user skill, then a built-in command, then a plugin skill. Before deleting or renaming a skill, check whether a built-in shares its name (`code-review`, `simplify`, `init`, `loop`, `schedule`, `security-review`, `run`): the deletion unmasks it, so write every reference with its plugin's prefix.
 
 ## What goes where
 
