@@ -11,12 +11,7 @@ WIKI = re.compile(r"\[\[([a-z0-9]+(?:-[a-z0-9]+)+)\]\]")
 FULL_STOP = re.compile(r"[.!?][\"'*)`]*$")
 BOOSTER = re.compile(r"\b(?:MUST|NEVER|ALWAYS|IMPORTANT|CRITICAL|[Mm]ust|[Mm]andatory)\b")
 DESCRIPTION = 210
-BUDGET = {"SKILL.md": 60, "lessons.md": 40}
-OVER = {
-    "code-quality/lessons.md": 47,
-    "testing/SKILL.md": 81,
-    "testing/lessons.md": 66,
-}
+BUDGET = {"SKILL.md": 60, "lessons.md": 30}
 problems = []
 
 
@@ -77,7 +72,7 @@ for md in sorted(SKILLS.rglob("*.md")):
             problems.append(f"{md.relative_to(ROOT)}: link to {target} points at nothing")
 
 for md in sorted(SKILLS.glob("*/*.md")):
-    allowed = OVER.get(str(md.relative_to(SKILLS)), BUDGET.get(md.name))
+    allowed = BUDGET.get(md.name)
     count = len(md.read_text().splitlines())
     if allowed and count > allowed:
         problems.append(

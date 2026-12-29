@@ -14,7 +14,7 @@ Before pushing to a branch that already has a PR, read the PR's state. If it is 
 ## Commits
 
 - One commit per coherent change, not per file; unless the repo squash-merges, they land in `main` as they are.
-- Signed, so they show Verified. Use the configured signer. If it fails, diagnose its error without changing the socket or Git configuration.
+- Signed, so they show Verified. If the configured signer fails, diagnose its error without changing the socket or Git configuration.
 - **One committer: the user.** No co-author trailers and no tool attribution, in the message or anywhere else.
 
 ## Pull requests
@@ -27,15 +27,15 @@ The pre-PR hook is the merge gate. Don't wait on PR CI, unless the repo has no h
 gh pr merge --merge --admin --match-head-commit <head sha>
 ```
 
-After the merge, read the merged content on `origin/main` ([lessons.md](lessons.md), "A PR can merge before your last push").
+After the merge, read the merged content on `origin/main`: a PR can merge before your last push.
 
-Every repo publishes the hook's pass at the head as the PR's `Proof` artifact, so a reviewer reads the evidence on the PR rather than a summary of it:
+Where the repo publishes the hook's pass, it goes on the PR as its `Proof` artifact:
 
 ```bash
 gh pr-artifact publish <pr> -R <owner>/<repo> --name Proof --commit <head sha> --body-file proof.md
 ```
 
-Where a hook refuses gh extensions, `gh api -X PUT repos/<owner>/<repo>/pulls/<pr>/artifacts/Proof --input -` takes `{"type": "generic", "body": …, "commit_oid": …}`. Anyone who can read the PR reads the artifact, so `proof.md` is the hook's log made plain: terminal escapes stripped, home and temp paths shortened, machine names dropped, and every token, password, `-u user:password`, key-named setting and `Authorization` header replaced. Run the repo's secret scanner over `proof.md` before publishing; a hit means the redaction missed a shape, so fix the redaction, not the log.
+Where a hook refuses gh extensions, `gh api -X PUT repos/<owner>/<repo>/pulls/<pr>/artifacts/Proof --input -` takes `{"type": "generic", "body": …, "commit_oid": …}`. Anyone who can read the PR reads the artifact, so strip secrets, home paths and machine names, then run the repo's secret scanner over it. A hit means the redaction missed a shape: fix the redaction, not the log.
 
 ## Repositories
 
@@ -51,7 +51,7 @@ For parallel work that could collide, or a risky change; single-file and read-on
 
 ## Dependent chains
 
-When change B builds on unmerged change A, stack at most two PRs, base the upper PR on the lower branch, and keep the whole stack in one worktree with one agent: `git rebase --update-refs` silently skips a branch checked out in another worktree. Merge bottom-up; retarget the upper PR before deleting the merged branch, or GitHub closes it for good. Independent changes stay one flat PR each.
+When change B builds on unmerged change A, stack at most two PRs in one worktree with one agent. Merge bottom-up, and retarget the upper PR before deleting the merged branch, or GitHub closes it for good.
 
 ## Lessons
 
