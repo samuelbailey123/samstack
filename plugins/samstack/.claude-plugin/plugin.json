@@ -1,6 +1,6 @@
 {
   "name": "samstack",
-  "description": "Coding principles for Claude Code: stability, verification loops and kits, git, code quality, design and fan-out (architect, arena, swarm), adversarial and security passes (interrogate), state-machine checking, catch-ups, writing, TypeScript, measuring, and reframing and sharpening a loose ask.",
+  "description": "Coding principles for Claude Code: checks seen red, code quality, git, stability, adversarial and security passes, writing, and interface design for web and Mac.",
   "author": {
     "name": "Samuel Bailey",
     "url": "https://github.com/samuelbailey123"

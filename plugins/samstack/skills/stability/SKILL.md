@@ -9,24 +9,18 @@ A change is not done if it leaves a user-facing surface degraded; verify what ac
 
 ## Change safety
 
-- **Verify the artifact, not the harness.** Where the build bundles or resolves differently from the tests (esbuild externals, Vercel env inlining, streaming), build and boot the real artifact. Green unit tests have shipped a dead prod twice.
-- **Health-check before and after** a change to a running system, capture the before-state, and re-check after a settling delay; a read seconds after a signal proves nothing.
-- **A rollback plan counts only once exercised** (dry run or self-test).
-- Keep preview and beta tooling off release and deploy paths.
-- A new dependency gets a look at maintenance, use and licence; CI runs the ecosystem's audit.
-
-## DNS and domains
-
-Before a DNS, nameserver or registrar change: export the current zone (it is the rollback), lower the TTL ahead where you can, then check with `dig` against the authoritative nameservers and `@1.1.1.1`.
+- **Verify the artifact, not the harness.** Where the build bundles or resolves differently from the tests, build and boot the real artifact. Green unit tests have shipped a dead prod twice.
+- **Health-check before and after** a change to a running system, and re-check after a settling delay; a read seconds after a signal proves nothing.
+- **A rollback plan counts only once exercised.**
+- **Before a DNS, nameserver or registrar change,** export the zone (it is the rollback), lower the TTL ahead, then check against the authoritative nameservers.
 
 ## Blast radius
 
-- **Enumerate dependents** before touching a shared host, runner label, database or secret.
-- **Config shared by N services changes on all N at once**, with a coordinated redeploy; a secret rotated on one of three is an outage that looks like something else.
-- **Scope lifecycle commands to exact targets** (PIDs filtered by age or parent, never a broad name pattern), and check what else matches first.
+- **Enumerate dependents** before touching a shared host, runner label, database or secret. Config shared by N services changes on all N at once; a secret rotated on one of three is an outage that looks like something else.
+- **Scope lifecycle commands to exact targets** (PIDs filtered by age or parent, never a broad name pattern).
 - **Separate contention from capacity** before scaling.
-- **Find the one fact the change is safe because of, and run it**: a script that imports the shipped library and calls the function you worry about, not a writeup. Rank each fact: you said so (worthless) < `file:line` < walked the failure < a script on the real code that fails loud < reproduced in the running app. Write an unproven fact as unproven.
-- **Look where grep stops:** the dependency's pinned source and local patches, when things run (microtasks, teardown, unmount), JSON shapes, DB columns, wire formats, flags, code three hops downstream.
+- **Find the one fact the change is safe because of, and run it** against the real code. Write an unproven fact as unproven.
+- **Look where grep stops:** the dependency's pinned source, teardown order, JSON shapes, DB columns, wire formats, flags.
 
 ## Runtime resilience
 
@@ -36,14 +30,11 @@ Before a DNS, nameserver or registrar change: export the current zone (it is the
 
 ## Disk
 
-Dev tooling reclaims nothing. Simulator devices are the biggest and least visible: on one dev Mac they left under 1 GB free, and ENOSPC showed up as phantom code errors.
+ENOSPC shows up as phantom code errors, and dev tooling reclaims nothing. Under about 50 GB free, reclaim before fanning out:
 
-- **Before fanning out:** `df -h /System/Volumes/Data`. Under ~50 GB free, reclaim first or reduce concurrency.
-- **Simulators:** delete devices for runtimes nothing targets. `xcrun simctl delete` takes UDIDs, names, `unavailable` or `all`; a runtime identifier fails with `Invalid device`, so take UDIDs from `simctl list devices -j`. `xcrun simctl erase <udid>` shrinks a bloated in-use device.
+- **Simulators** are the biggest and least visible. `xcrun simctl delete` takes UDIDs, not runtime identifiers; get them from `simctl list devices -j`.
 - **DerivedData:** scope deletion to the project unless the user agrees to a machine-wide purge.
-- **Merged worktrees:** remove your own by the rule in `samstack:git`, "Worktrees". If `git worktree remove` refuses for uncommitted changes, leave it standing.
-
-Sweep before ending a session that spawned worktrees, and report what was freed.
+- **Merged worktrees:** remove your own by the rule in `samstack:git`, "Worktrees".
 
 ## Lessons
 

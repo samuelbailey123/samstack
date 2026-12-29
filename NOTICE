@@ -1,16 +1,15 @@
 samstack also adapts work by others. Each licence sits beside what it covers:
 
-- apple-design, from apple-design in https://github.com/emilkowalski/skills,
-  MIT, Copyright (c) 2026 Emil Kowalski (apple-design/LICENSE)
 - frontend-design, rewritten from frontend-design in
   https://github.com/anthropics/skills, Apache License 2.0
   (frontend-design/LICENSE.txt)
-- architect/references/deep-modules.md, from codebase-design in
+- frontend-design/references, from apple-design in
+  https://github.com/emilkowalski/skills, MIT, Copyright (c) 2026 Emil Kowalski
+  (frontend-design/references/LICENSE)
+- writing/references/for-agents.md, from writing-for-agents, and the seam rule
+  in code-quality, from codebase-design, both in
   https://github.com/mattpocock/skills, MIT, Copyright (c) 2026 Matt Pocock
-  (architect/references/LICENSE)
-- writing/references/for-agents.md, from
-  writing-for-agents in https://github.com/mattpocock/skills, MIT,
-  Copyright (c) 2026 Matt Pocock (writing/references/LICENSE)
+  (writing/references/LICENSE)
 
 samstack adapts skills from pstack by Lauren Tan, which is MIT licensed
 (https://github.com/cursor/plugins). The licence text is below, and a copy sits
@@ -18,23 +17,19 @@ beside each skill that is adapted whole.
 
 Adapted whole, each with its LICENSE beside it:
 
-- reframe, from pstack's reframe
-- sharpen, from pstack's sharpen
+- interrogate, from pstack's interrogate
 - writing, from pstack's unslop and technical-writing
-- typescript, from pstack's typescript-best-practices
-- measuring, from pstack's benchmark-checklist and explain-the-number
-- architect, arena and interrogate, each from the pstack skill of the same name
-- swarm, from pstack's swarm and build-the-lever
-- ketchup, from pstack's ketchup and ketchup-video
-- statechart, from pstack's statechart, with its scripts and its render notes
 
 Adapted in part, as points rewritten into skills of samstack's own:
 
-- code-quality, from pstack's type-system-discipline, boundary-discipline,
-  model-the-domain, foundational-thinking, minimize-reader-load,
-  make-operations-idempotent and separate-before-serializing-shared-state
+- code-quality, from pstack's architect, typescript-best-practices,
+  type-system-discipline, boundary-discipline, model-the-domain,
+  foundational-thinking, minimize-reader-load, make-operations-idempotent and
+  separate-before-serializing-shared-state
 - stability, from pstack's blast-radius
-- testing, from pstack's test-behavior-not-implementation
+- testing, from pstack's test-behavior-not-implementation, benchmark-checklist
+  and explain-the-number
+- git/lessons.md, from pstack's swarm
 
 MIT License
 
