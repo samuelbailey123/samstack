@@ -30,4 +30,6 @@ A skill description is a pointer: its wording, not its target, decides whether t
 
 Run a fresh subagent on a fixed task with and without the change, told nothing about a test, on more than one model. Keep the change when the run with it takes the intended path on each.
 
-Adapted from writing-for-agents in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, see `LICENSE`).
+To prune, run the same task with the text and without it, about three times each, graded by a check or by a reader who can't tell which run had it. Write down beforehand how much better the longer version has to do; if it falls short, delete the text. Read the transcripts for which files each run opened: a doc no run opened needs a better pointer or deleting, and a run without the text that found it anyway doesn't count.
+
+Adapted from writing-for-agents in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, see `LICENSE`); pruning from pstack's no-prose ([cursor/plugins](https://github.com/cursor/plugins), MIT).
