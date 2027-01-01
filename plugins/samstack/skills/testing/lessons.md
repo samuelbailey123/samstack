@@ -1,7 +1,5 @@
 # Lessons
 
-One line each. Delete a line once a check enforces it.
-
 - **A run can report success having run nothing.** `swift test --filter` exits 0 on no match, `tsc --noEmit` on a references-only root checks nothing (use `tsc -b`), and a Turbo-cached pass hides a suite that never ran. Demand a count.
 - **Green Vitest can exit non-zero** on an unhandled error after teardown; look for "Errors N errors".
 - **Vitest globs find agent worktrees**: `exclude: [...configDefaults.exclude, '**/.claude/**']`.
@@ -14,7 +12,7 @@ One line each. Delete a line once a check enforces it.
 - **Use the real exported predicate and production's input**, and evaluate a gate under the config that ships.
 - **Pin the property, not a design-owned value**, or two green PRs make a red main.
 - **A fixture that fails the component's schema tests only the error branch.**
-- **Mutate in a detached worktree**, restore from a `cp` taken before the first mutant, and report applied, built and caught as three numbers; one that didn't compile looks caught.
+- **Mutation testing** has separate counts for applied, compiled and detected mutations. A compile failure can look like a detected mutation.
 - **A longer timeout only makes a flake rarer.** One step burning the deadline while its neighbours take 30 ms means the value never arrives.
 - **A killed `swift test` orphans a driver holding `.build`**: PPID 1 at 0% CPU, kill it by PID.
 - **Pixel counts break across macOS point releases**; compare `differenceBounds(from:)` with a point tolerance.

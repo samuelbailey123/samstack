@@ -1,7 +1,5 @@
 # Lessons
 
-One line each. Delete a line once a check enforces it.
-
 - **A Mac-built Vercel deploy ships Mac binaries**, so a native import (sharp) 500s on Linux. Keep native deps build-time only, or vendor the `linux-x64` packages and assert the bundle has them.
 - **Vercel sensitive vars are `[SENSITIVE]` at prebuilt build time.** After a deploy adding one, grep the live header or HTML for `SENSITIVE`.
 - **Tight polling trips the Vercel firewall**; later checks 403 like deployment protection. Check status with `vercel ls`.
