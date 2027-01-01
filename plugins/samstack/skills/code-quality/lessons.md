@@ -1,7 +1,5 @@
 # Lessons
 
-One line each. Delete a line once a check enforces it.
-
 - **zsh doesn't word-split `$VAR`**: a flag string passes as one argument and `for f in $FILES` runs once. Use a real array.
 - **zsh arrays are 1-indexed**, `${branch}` needs its braces before a `:`, and `status`, `path`, `argv` and `pipestatus` can't be your own variables.
 - **`pgrep -f` matches the waiting shell**; use `pgrep -x` in wait conditions.

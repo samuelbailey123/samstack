@@ -1,10 +1,6 @@
 # samstack
 
-Coding principles for Claude Code, packaged as one plugin: checks seen red, code quality, git, stability, adversarial and security passes, writing for people and agents, and interface design for web and Mac. Each skill states the principle, and its `lessons.md`, where it has one, holds the mistakes that taught it.
-
-There are eight, on purpose. A skill or a line stays only while it changes what a current model does: when the model does it unprompted, or a check enforces it, the text goes.
-
-The way of working behind it: a change is proven by a check that has been seen to fail on a planted break, the fastest of a lint, a test, or a run of the real thing on made-up data (`samstack:testing`); a PR merges once its pre-PR hook has passed, with no CI gate in front of it; a red `main` is re-run once, then fixed forward in a new PR; a correction becomes a check, not a paragraph. Take what fits and cut what doesn't: the skills are plain Markdown.
+Eight reference skills for Claude Code. Each skill links to supporting material in the plugin or in the project documentation. Repository checks and merge policies live in the project that owns them.
 
 | Path | What it is |
 |---|---|
@@ -21,16 +17,14 @@ Skills load as `samstack:<name>`, for example `samstack:stability`.
 
 ## The skills
 
-Their descriptions carry the triggers, so Claude picks them up on its own. Say the name to force one.
-
 | Skill | What it covers |
 |---|---|
-| `testing` | Proving a change with a check seen red, verification loops, vetting a measured number |
-| `code-quality` | Design, types, logging, idempotency, lean repos, turning a correction into a check |
+| `testing` | Regression checks, product verification and performance measurements |
+| `code-quality` | Types, concurrent writes, logging and recurring defects |
 | `git` | Branches, commits, PRs, worktrees |
 | `stability` | Changing something that is running |
-| `interrogate` | An adversarial pass where only findings proven by a run survive |
-| `writing` | Prose for people, and text an agent reads |
+| `interrogate` | Reviewing input, state, access and recovery |
+| `writing` | Technical documentation and skill discovery |
 | `frontend-design` | Web interfaces, motion, materials and type |
 | `macos-hig` | Native Mac apps and their iPhone companions |
 

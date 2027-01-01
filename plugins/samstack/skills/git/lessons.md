@@ -1,7 +1,5 @@
 # Lessons
 
-One line each. Delete a line once a check enforces it.
-
 - **`gh pr view --json state && git push` is not a guard**: the read exits 0 on MERGED and the push recreates the branch. Branch on the state's value.
 - **CI checks the merge, not the branch.** `git merge origin/main` before trusting a local green.
 - **Two green PRs can break main together**, and so can a clean merge. Re-grep the latest `origin/main` for the symbol you removed or required, and build the tests too (`swift build --build-tests`).
@@ -12,9 +10,8 @@ One line each. Delete a line once a check enforces it.
 - **Commit (even WIP) before `reset --hard`, `checkout -- .` or `switch`**, and never while a helper may be mid-mutation-test.
 - **Files "modified externally" at once**: run `git branch --show-current` first; another session may have switched the shared worktree. Don't switch it back.
 - **`git stash` is shared by every worktree**; make a WIP commit instead.
-- **An agent's "all fixed" may be uncommitted**, and its report is a lead, not a finding: read `git show origin/<branch>:<path>` before passing it on.
-- **A quiet agent may still be editing.** Resume the same agent after a usage limit; a replacement gets a fresh worktree and branch.
-- **`isolation: "worktree"` branches from the default branch**, not the lead's. Briefs start with `git switch -c <name> <exact SHA>`.
+- **Remote content** is visible in `git show origin/<branch>:<path>` as of the last fetch. Local edits and unpushed commits are absent.
+- **`isolation: "worktree"`** can start at the default branch even when the parent checkout has additional commits.
 - **A worktree on a branch is not evidence it's unmerged**, and a dead session strands commits no PR lists: `git merge-base --is-ancestor <tip> origin/main`.
 - **`gh search prs --state open` includes archived repos**; add `archived:false`.
 - **A freed GitHub name keeps its GCP trust.** Bind on `repository_owner_id` and `repository_id`, never names.
