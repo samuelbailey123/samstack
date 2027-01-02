@@ -53,7 +53,7 @@ for md in sorted(SKILLS.rglob("*.md")):
         if "~/.claude/skills/" in line:
             problems.append(
                 f"{md.relative_to(ROOT)}:{n}: points into ~/.claude/skills/, which nobody else has;"
-                " link a samstack sibling relatively instead, e.g. [lessons.md](../stability/lessons.md)"
+                " link a samstack sibling relatively instead, e.g. [interrogate](../interrogate/SKILL.md)"
             )
         for slug in WIKI.findall(line):
             problems.append(
