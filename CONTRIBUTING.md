@@ -8,7 +8,6 @@ Claude loads these skills straight from a local clone added as the marketplace, 
 
 - A skill is `plugins/samstack/skills/<name>/SKILL.md`. Its frontmatter `name` is the folder's name.
 - Write for the agent that will read it: say what to do and why in plain sentences, put the rule where it is needed, and cut what a model would do anyway.
-- A skill's `lessons.md` holds the general coding how-to learned in use, one line per lesson. Add a lesson by pull request like any other change.
 - samstack holds principles anyone could use. A rule or lesson tied to one machine, org, client or product goes in a private skill instead.
 - A skill leans on nothing the reader may not have: another plugin's skills, agents under `~/.claude/` and a tracker are all optional, and the text says what to do without them.
 - Leave `version` out of both manifests: each commit is a version.

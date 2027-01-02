@@ -1,35 +1,8 @@
-samstack also adapts work by others. Each licence sits beside what it covers:
+samstack also adapts work by others.
 
-- frontend-design, rewritten from frontend-design in
-  https://github.com/anthropics/skills, Apache License 2.0
-  (frontend-design/LICENSE.txt)
-- frontend-design/references, from apple-design in
-  https://github.com/emilkowalski/skills, MIT, Copyright (c) 2026 Emil Kowalski
-  (frontend-design/references/LICENSE)
-- writing/references/for-agents.md, from writing-for-agents, and the seam rule
-  in code-quality, from codebase-design, both in
-  https://github.com/mattpocock/skills, MIT, Copyright (c) 2026 Matt Pocock
-  (writing/references/LICENSE)
-
-samstack adapts skills from pstack by Lauren Tan, which is MIT licensed
-(https://github.com/cursor/plugins). The licence text is below, and a copy sits
-beside each skill that is adapted whole.
-
-Adapted whole, each with its LICENSE beside it:
-
-- interrogate, from pstack's interrogate
-- writing, from pstack's unslop, technical-writing and no-prose
-
-Adapted in part, as points rewritten into skills of samstack's own:
-
-- code-quality, from pstack's architect, typescript-best-practices,
-  type-system-discipline, boundary-discipline, model-the-domain,
-  foundational-thinking, minimize-reader-load, make-operations-idempotent and
-  separate-before-serializing-shared-state
-- stability, from pstack's blast-radius
-- testing, from pstack's test-behavior-not-implementation, benchmark-checklist
-  and explain-the-number
-- git/lessons.md, from pstack's swarm
+interrogate is adapted from pstack's interrogate, by Lauren Tan, which is MIT
+licensed (https://github.com/cursor/plugins). The licence text is below, and a
+copy sits beside the skill.
 
 MIT License
 
